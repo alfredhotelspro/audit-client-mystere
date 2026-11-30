@@ -12,9 +12,13 @@
 - **Source** : fichier « ALFRED_Audit_Client_Mystere_VF_Coef_Automatiques.xlsx ».
   - 270 critères, 13 étapes du parcours.
   - Ressentis et avis hors note.
-- **Réponses** : Oui / Non / N/A / Non observé.
-  - N/A et Non observé sortent du calcul.
-  - Un motif est obligatoire pour Non, N/A et Non observé sur un critère de la note hôtel, et pour un bonus Oui.
+- **Réponses du client mystère** : Oui / Non / Non observé (pas de N/A côté client).
+  - Non observé sort du calcul, avec un motif obligatoire.
+  - N/A (posé par l'équipe en relecture) = question considérée comme inexistante : aucun impact sur la note, pas de motif demandé.
+  - Un motif est obligatoire pour Non et Non observé sur un critère de la note hôtel, et pour un bonus Oui.
+  - Photo obligatoire quand la question demande une photo de preuve et que la réponse est Non.
+  - Balcon / terrasse : bouton « Pas de balcon ni de terrasse dans ma chambre » qui passe ces questions en Non observé.
+  - Pause : « ⏸ » enregistre tout ; le client reprend en rouvrant son lien (même sur un autre téléphone). Nos tests internes se reprennent depuis Librairie › Questionnaires en cours.
   - Le client ne peut pas envoyer son questionnaire tant qu'il manque une réponse ou un motif. Le site l'emmène directement à la première question à compléter.
 - **Canal** : les questions Téléphone, E-mail ou Site web n'apparaissent que pour le canal de l'audit.
   - Le parcours site web (DIG) est hors note de l'hôtel : il est transmis au siège.
@@ -84,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v41-vu`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v42-restitution`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v41-vu`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v42-restitution`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -135,6 +139,10 @@
 - **Facultatif** : format, client mystère, % par bloc, points critiques ratés, commentaire, fichiers joints (rapport, Excel, PowerPoint).
 - **Effet** : l'audit compte dans le programme, le suivi par hôtel, le tableau de bord et les performances.
 - **Modifier ou supprimer** : ouvrir l'audit depuis sa case du programme ou depuis Rapports.
+
+## 8 ter. Relecture et restitution
+- **Changer une réponse en relecture** : dans un rapport, « 💬 Commenter » ou « ✏️ Modifier la réponse » permet de passer une réponse en Oui, Non, N/A ou Non observé. La réponse du client reste visible et peut être rétablie ; la note se recalcule.
+- **Mail de restitution** : quand tous les destinataires du rapport l'ont validé, le bouton « ✉️ Envoyer le mail de restitution » apparaît dans « Partagé avec ». Le mail est prérempli (note, blocs, points forts, points critiques avec date limite, points à améliorer, buffet, avis du client, lien vers la plateforme), modifiable, puis envoyé depuis le script (réponses vers l'expéditeur) ou ouvert dans la messagerie. Le rapport passe à « Diffusé à l'hôtel ».
 
 ## 9. Déroulé d'un audit
 1. « + Nouvel audit » : il est prérempli avec le premier mois sans audit dans le programme. Choisir le format, l'hôtel, le canal, les dates et le client mystère.
