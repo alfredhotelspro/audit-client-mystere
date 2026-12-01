@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v42-restitution`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v43-acces`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v42-restitution`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v43-acces`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -100,14 +100,19 @@
 - **Lecture et écriture** : réservées aux comptes connectés. Un lien client ne peut écrire que ses propres réponses, et une seule fois.
 - **Création de compte** :
   - Les adresses `@alfredhotels.com` créent leur compte seules ; le poste est obligatoire.
-  - Les autres adresses sont ajoutées par un administrateur (Paramètres › Comptes).
+  - Un administrateur crée les autres comptes : menu ☰ (panneau de droite) › « ＋ Créer un compte », ou Paramètres › Comptes et accès.
+    - Saisir le nom, l'e-mail, le poste, le rôle (et l'hôtel pour un directeur). Un mot de passe provisoire est proposé (↻ pour en générer un autre).
+    - Case cochée : l'invitation part par e-mail (lien, identifiant, mot de passe). Sinon, copier le lien ou le message affiché et l'envoyer soi-même.
+    - Le lien `…/#login=adresse` ouvre la page de connexion avec l'adresse déjà remplie.
   - Le premier compte créé est Administrateur.
 - **Rôles** :
-  - Administrateur : tout ;
-  - Utilisateur : audits, rapports, plans ;
-  - Lecteur : consultation ;
+  - Administrateur : tout, y compris les comptes, l'import et les réglages ;
+  - Utilisateur : audits, rapports, plans, cardex ; peut corriger les réponses d'un client ;
+  - Annotateur : consulte et commente les rapports qu'on lui envoie ;
+  - Lecteur : consultation seule ;
   - Directeur d'hôtel : son hôtel uniquement, en lecture, sans cardex ni planification.
-  - Pour changer un rôle : Échanges › Utilisateurs › Rôle.
+  - Changer un rôle : Paramètres › Comptes et accès, liste déroulante sur la ligne de la personne (effet immédiat). ✏️ modifie aussi le nom, le poste et l'hôtel.
+- **Photo de profil** : après le choix de la photo, on la recadre (glisser pour placer, curseur pour zoomer).
 - **Mot de passe oublié** : « Mot de passe oublié » sur la page de connexion. Un code à 6 chiffres arrive par e-mail ; il est valable 30 minutes.
 - **Session** : elle se ferme d'elle-même après 30 jours.
 - **Profil** (Paramètres › Mon profil) : photo, nom, poste.
@@ -116,7 +121,9 @@
 - **Discussions** : messages entre utilisateurs, fichiers joints (📎, 15 Mo maximum, rangés dans Drive « Alfred Audit Échanges »).
 - **Utilisateurs** : annuaire de tous les comptes, avec photo, poste, hôtel et dernière connexion. « 💬 Écrire » ouvre une discussion.
 - **Rapport partagé** :
-  1. Dans un rapport, choisir « 📤 Envoyer aux utilisateurs », puis cocher les destinataires (ils reçoivent aussi un e-mail).
+  1. Dans un rapport, choisir « 📤 Envoyer aux utilisateurs », puis cocher les destinataires (ils reçoivent aussi un e-mail). Un clic sur un groupe coche tous ses membres. « ＋ Créer un groupe avec ces destinataires » enregistre la sélection comme groupe.
+     - Pour chaque personne, choisir son droit : 👁 Lecture, 💬 Annoter (par défaut) ou ✏️ Modifier les réponses. « Même droit pour tous… » applique un droit à toute la liste.
+     - L'expéditeur ou un administrateur peut changer ce droit plus tard dans « Partagé avec », sur la page du rapport.
   2. Chaque destinataire peut :
      - annoter une question (« 💬 Annoter » dans le détail des réponses) ;
      - ajouter une remarque générale ;
@@ -129,7 +136,9 @@
 - **Photos et fichiers** : 📎 envoie tout de suite la photo dans la discussion, avec un aperçu pendant l'envoi. Si la politique Google Workspace interdit le partage par lien, la photo est affichée via le script.
 - **Annotations** : quand on a fini d'annoter un rapport reçu, cliquer sur « ✓ Annotations terminées », puis « 📤 Partager mes annotations ». On choisit les personnes, et la liste des annotations part dans Échanges.
 - **Notifications** : une pastille rouge sur « Échanges » (et sur le menu ☰ sur téléphone) indique les messages non lus. Le nombre s'affiche aussi dans l'onglet du navigateur.
-- **Groupes** : « Nouvelle discussion » avec une personne = discussion privée ; avec plusieurs = groupe (nom obligatoire). « ＋👤 » ajoute des personnes à une discussion.
+- **Groupes** : « 👥 Nouveau groupe » (nom + au moins 2 personnes). ✏️ dans l'en-tête renomme le groupe à tout moment ; « 👤＋ » ajoute des personnes.
+- **Envoyer un rapport dans une discussion** : bouton 📄 à côté de 📎, puis choisir parmi tous les rapports (recherche par hôtel, mois ou client mystère).
+- **Liste des discussions** : recherche, filtres Toutes / Non lues / Groupes / Rapports, heure du dernier message. Les messages sont regroupés par jour.
 - **Tableau de bord** : un encadré « À faire » liste les rapports à relire, les rapports à valider, les plans proches de l'échéance, les questionnaires en retard et les messages non lus.
 
 ## 8 bis. Audits déjà réalisés (saisie manuelle)
@@ -138,7 +147,15 @@
 - **Obligatoire** : hôtel, date, note sur 100.
 - **Facultatif** : format, client mystère, % par bloc, points critiques ratés, commentaire, fichiers joints (rapport, Excel, PowerPoint).
 - **Effet** : l'audit compte dans le programme, le suivi par hôtel, le tableau de bord et les performances.
+- **Note** : facultative si elle n'est pas encore connue (affichée « À venir »).
 - **Modifier ou supprimer** : ouvrir l'audit depuis sa case du programme ou depuis Rapports.
+- **Lien avec le cardex** : si le nom du client mystère correspond à un contact du cardex, l'audit apparaît dans la fiche du contact (avec la note), et le nom est cliquable dans l'audit.
+
+## 8 quater. Import (Paramètres › Import, administrateurs)
+- Fichier `import-2026.json` fourni : 101 contacts du cardex (onglet « Répertoire DISPO » + « EFFECTUE ») et 44 audits 2026 (onglet « Suivi par mois » + score global du fichier « Calcul Audit YTD 2026 », ancien barème).
+- Un nouvel import met à jour sans doublon. Ce qui a été complété dans l'app (téléphone, e-mail, notes, hôtels, profils) est gardé.
+- Les audits dont le format n'est pas connu (Compiègne, Beaune, Monaco en début d'année) apparaissent dans le suivi par hôtel sur la ligne « ❔ Format non noté ».
+- Décembre 2026 et 2027 (passages prévus) ne sont pas importés : à planifier dans l'app.
 
 ## 8 ter. Relecture et restitution
 - **Changer une réponse en relecture** : dans un rapport, « 💬 Commenter » ou « ✏️ Modifier la réponse » permet de passer une réponse en Oui, Non, N/A ou Non observé. La réponse du client reste visible et peut être rétablie ; la note se recalcule.
