@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v48-admin`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v49-canva`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v48-admin`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v49-canva`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -152,7 +152,7 @@
 - **Lien avec le cardex** : si le nom du client mystère correspond à un contact du cardex, l'audit apparaît dans la fiche du contact (avec la note), et le nom est cliquable dans l'audit.
 
 ## 8 quater. Import (Paramètres › Import, administrateurs)
-- **Automatique** : le script `v48-admin` contient les données 2026 (118 contacts du cardex, 44 audits avec score global YTD et client mystère). Elles s'enregistrent toutes seules au premier chargement du site après le déploiement. Les audits importés que personne n'a modifiés sont mis à jour ; les fiches complétées dans l'app gardent leurs informations. Pour relancer : dans l'éditeur Apps Script, exécuter `importer2026` (les audits déjà présents ne sont pas écrasés).
+- **Automatique** : le script `v49-canva` contient les données 2026 (118 contacts du cardex, 44 audits avec score global YTD et client mystère). Elles s'enregistrent toutes seules au premier chargement du site après le déploiement. Les audits importés que personne n'a modifiés sont mis à jour ; les fiches complétées dans l'app gardent leurs informations. Pour relancer : dans l'éditeur Apps Script, exécuter `importer2026` (les audits déjà présents ne sont pas écrasés).
 - **Glisser-déposer** : déposer dans la zone (ou cliquer) un ou plusieurs fichiers :
   - Excel du cardex (onglets « Répertoire DISPO », « EFFECTUE », « Suivi par Mois ») ;
   - Excel « Calcul Audit YTD » (ligne « Score Global » de chaque hôtel) ;
@@ -176,6 +176,28 @@
 - **Planification et calendrier** (administrateurs) : « ✓ Audit déjà réalisé », « + » dans une case du programme, ou clic sur un jour du calendrier (hôtel choisi en haut) → « Saisir un audit déjà réalisé » avec le score global.
 - **Consultation** (tous les comptes, sauf directeur d'hôtel pour le cardex) : un clic sur un passage réalisé ouvre son rapport avec le score global et la fiche du client mystère (téléphone, e-mail, contact Alfred) ; « Voir la fiche » liste tous ses passages et scores.
 - **Réservé aux administrateurs**, aussi côté script : créer, modifier ou supprimer un contact du cardex ; saisir ou modifier un audit réalisé et son score ; corriger une réponse (sauf droit « Modifier les réponses » donné à l'envoi d'un rapport).
+
+## 8 septies. Rapports Canva 2026, barème et cohérence des chiffres
+- **Source** : les rapports Canva « Audit client mystère » de 2026 (un par hôtel et par mois) et la « Synthèse Audits Client Mystère ». Pour chaque audit : client mystère, dates d'arrivée et de départ, canal, format, score global, **scores par partie** (accueil, produit, petit-déjeuner, service, conformité) et **par type de question** (normales, essentielles, bonus), lien vers le rapport Canva.
+- **Barème 2026 / questionnaire V2.2** : les audits importés ou saisis (« Audit déjà réalisé ») suivent le barème 2026 (pastille « Barème 2026 »). Les questionnaires remplis dans l'app suivent le barème V2.2. Les deux sont affichés séparément dans Performances (moyennes et classement), jamais mélangés.
+- **Objectifs** : 90 % pour Compiègne, Beaune, Biarritz Les Halles, Biarritz Port-Vieux et Monaco ; 85 % pour Paris Gare du Nord, Toulouse Centre Wilson, Toulouse Victor Hugo, Montreuil et Lecourbe.
+- **Un seul enregistrement par audit** : programme, calendrier, suivi par hôtel, fiche du client, rapport et Performances lisent la même donnée. Modifier un score ou une partie (administrateurs) met tout à jour.
+- **Performances › Évolution** : score global par hôtel et par mois ; en choisissant un hôtel, ses parties et types de questions mois par mois, et la courbe.
+- **Plan d'action** : sur un audit réalisé, « Plan d'action sur les parties sous l'objectif » crée le plan avec une action par partie en dessous de l'objectif.
+- **Janvier** (Compiègne, Beaune, Monaco) : audit produit interne, sans client mystère ; seul le score global est connu.
+
+## 8 octies. Automatismes et sécurité (script v49-canva)
+- **Sauvegarde** : copie du Google Sheet chaque nuit dans le dossier Drive « Alfred Audit Sauvegardes », 30 copies gardées. Nécessite le déclencheur quotidien : dans Apps Script, exécuter une fois `installTriggers`.
+- **Client mystère** : lien du questionnaire envoyé par e-mail 3 jours avant l'arrivée, rappel 2 jours après le départ s'il n'a pas répondu. Sans réseau au moment de l'envoi, le questionnaire part tout seul au retour de la connexion.
+- **Échanges** : un e-mail récapitulatif par jour et par personne pour les messages non lus (les rapports partagés restent signalés tout de suite).
+- **Mots de passe** : le Google Sheet ne garde qu'une empreinte salée par une clé propre au script (convertie à la première connexion de chaque compte). 8 essais ratés bloquent l'adresse 15 minutes.
+- **Journal** : chaque création, modification ou suppression (audits, scores, réponses corrigées, cardex, comptes, rôles) est notée dans l'onglet « journal » : qui, quoi, quand.
+- **Paramètres › Contrôle et journal** (administrateurs) : version du script, date de la dernière sauvegarde, état de l'import, points à vérifier (doublons du cardex, contacts sans téléphone, audits sans client ou sans score, deux audits le même mois, séjours passés sans questionnaire) et journal consultable.
+- **Données d'import** : elles sont dans un fichier à part du projet Apps Script, `import-2026.gs`. Une fois « Import 2026 : fait » affiché dans Contrôle, supprimer ce fichier du projet puis redéployer : les coordonnées ne restent alors que dans le Google Sheet.
+- **Planification** : le tableau de bord signale les hôtels sans audit prévu ce mois-ci et le mois prochain (un clic ouvre la création). À la création d'un audit client mystère, le cardex propose les contacts disponibles pour l'hôtel et le format, sans passage dans cet hôtel depuis 12 mois.
+- **Cardex** : disponibilités (semaine, week-end, mois) et filtre « Disponible en … » ; alerte de doublon à l'enregistrement (même nom ou même téléphone).
+- **PDF** : bouton « 🖨 PDF » sur chaque rapport (impression ou enregistrement en PDF depuis le navigateur).
+- **Fichier `sw.js`** : à déposer sur GitHub avec index.html ; il garde sur l'appareil les fichiers lourds (modules Excel et PowerPoint, photos des standards) pour accélérer l'ouverture.
 
 ## 9. Déroulé d'un audit
 1. « + Nouvel audit » : il est prérempli avec le premier mois sans audit dans le programme. Choisir le format, l'hôtel, le canal, les dates et le client mystère.
