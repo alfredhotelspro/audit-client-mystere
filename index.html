@@ -372,7 +372,7 @@ ul.mini{margin:8px 0 0;padding-left:18px}ul.mini li{margin:4px 0}
 .svi.plan{background:#fff4e8;border-color:var(--orange)}
 .svi.add{color:var(--grey);border-style:dashed;font-size:18px}
 .cxlock{max-width:460px;margin:24px auto;text-align:center}.cxkey{display:flex;gap:8px}.cxkey input{flex:1}
-.cxfilters{display:grid;grid-template-columns:1fr auto 220px;gap:10px;align-items:center}
+.cxfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxfilters .search{flex:1 1 100%;margin:0}.cxfilters>:last-child{flex:0 1 240px;margin-left:auto}
 .cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
 .cxcard{background:#fff;border:.67px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .cxtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -380,7 +380,7 @@ ul.mini{margin:8px 0 0;padding-left:18px}ul.mini li{margin:4px 0}
 .cxpills{display:flex;gap:6px;flex-wrap:wrap}
 .cxline{font-size:15px;color:var(--ink)}
 .cxcontact{display:flex;gap:14px;flex-wrap:wrap}.cxcontact a{color:var(--terra);text-decoration:none;font-weight:500}
-@media (max-width:1023px){.cxfilters{grid-template-columns:1fr}}
+@media (max-width:1023px){.cxfilters>:last-child{flex:1 1 100%;margin-left:0}}
 @media (max-width:767px){.svlist{grid-template-columns:1fr}.svcard{padding:12px}.svrow .pn{font-size:13px}.svcard{--svl:82px}.svrow{gap:4px}.estab{max-width:42vw;overflow:hidden;text-overflow:ellipsis;display:block;line-height:36px}.cxgrid{grid-template-columns:1fr}.svi{min-width:52px}}
 .linkbtn{background:none;border:0;color:var(--grey);font:400 14px var(--fb);text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:44px}
 .linkbtn:hover{color:var(--terra)}
@@ -976,7 +976,7 @@ const PF={view:'prog',start:new Date().getFullYear()+'-01',scope:'estab',month:n
 const ymAdd=(ym,n)=>{const d=new Date(ym+'-01T12:00:00');d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
 function progGrid(){
  const months=[...Array(12)].map((_,i)=>ymAdd(PF.start,i));
- const cell=(h,ym)=>{const r=REPORTS.find(x=>x.hotel===h&&x.official&&(x.from||'').startsWith(ym));if(r)return `<button class="pc done ${r.light?'man':''}" onclick="go('report',{id:'${r.id}'})" title="${esc((r.light?r.hotel+' · '+(r.auditor&&r.auditor!=='—'?r.auditor:'saisie manuelle'):auditLabel(r))+(r.score!=null?' · '+fmtN(r.score)+' / 100':''))}">${r.score==null?'✓':Math.round(r.score)}${r.sc.crit.length?'<i class="cdot"></i>':''}</button>`;
+ const cell=(h,ym)=>{const rr=REPORTS.filter(x=>x.hotel===h&&x.official&&(x.from||'').startsWith(ym));const r=rr.find(x=>x.score!=null)||rr[0];if(r)return `<button class="pc done ${r.light?'man':''}" onclick="go('report',{id:'${r.id}'})" title="${esc((r.light?r.hotel+' · '+(r.auditor&&r.auditor!=='—'?r.auditor:'saisie manuelle'):auditLabel(r))+(r.score!=null?' · '+fmtN(r.score)+' / 100':''))}">${r.score==null?'✓':Math.round(r.score)}${r.sc.crit.length?'<i class="cdot"></i>':''}</button>`;
   const px=pastAudits().find(x=>x.hotel===h&&x.from.startsWith(ym));
   const a=AUDITS.find(x=>x.hotel===h&&x.official&&(x.from||'').startsWith(ym));if(!a&&px)return `<button class="pc past" onclick="cxEdit('${px.cx}')" title="${esc(px.client)} · ${esc(FORMATS[px.format]?FORMATS[px.format].l:'')} (noté dans le cardex)">✓</button>`;if(a)return `<button class="pc plan ${a.status}" onclick="${a.who==='client'?`showLink('${a.id}')`:`startInternal('${a.id}')`}" title="${esc(auditLabel(a))}">${FORMATS[a.format].ico}</button>`;
   return `<button class="pc add" onclick="addChoice('${esc(h)}','${ym}')" aria-label="Ajouter un audit ${esc(h)} ${ym}">+</button>`};
@@ -1622,6 +1622,20 @@ function hotelsOf(x){const k=nk(x);if(!k||k.length<4)return [];const ex=HOTELS.f
 const hotel1=x=>{const h=hotelsOf(x);return h.length===1?h[0]:''};
 const cellV=v=>v==null?null:v instanceof Date?v:typeof v==='object'?(v.result!==undefined?v.result:v.richText?v.richText.map(x=>x.text).join(''):v.text!==undefined?v.text:null):v;
 async function readXlsx(f){await loadLib('excel');const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());const out=[];wb.eachSheet(ws=>{const rows=[];ws.eachRow({includeEmpty:true},(row,i)=>{const r=[];row.eachCell({includeEmpty:true},(c,j)=>{r[j-1]=cellV(c.value)});rows[i-1]=r});for(let i=0;i<rows.length;i++)rows[i]=rows[i]||[];out.push({name:ws.name,rows})});return out}
+const PARTI=['de','du','le','la','des','van','von','di','da'];
+/* « NGUYEN Thac Viet », « Huchant pierre », « Jean jacques Pedezert », « Catherine de Schrooder », « Audrey et Laurent Corlay » */
+function splitName(raw){let s=String(raw||'').replace(/\*/g,'').trim(),extra='';const m=/^(.*?)\s*\+\s*(.+)$/.exec(s);if(m){s=m[1];extra=m[2]}const w=s.split(/\s+/).filter(Boolean);if(!w.length)return ['',''];
+ const isUp=x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase();const up=w.filter(isUp);let pr,no;
+ if(w.length===1)[pr,no]=isUp(w[0])?['',w[0]]:[w[0],''];
+ else if(up.length&&up.length<w.length){no=w.filter(isUp).join(' ');pr=w.filter(x=>!isUp(x)).join(' ')}
+ else if(up.length){pr='';no=w.join(' ')}
+ else if(w.some(x=>x.toLowerCase()==='et')){pr=w.slice(0,-1).join(' ');no=w[w.length-1]}
+ else if(w.slice(1).some(x=>PARTI.includes(x.toLowerCase()))){const i=w.findIndex((x,i)=>i>0&&PARTI.includes(x.toLowerCase()));pr=w.slice(0,i).join(' ');no=w.slice(i).join(' ')}
+ else if(w[w.length-1]===w[w.length-1].toLowerCase()&&w[0][0]!==w[0][0].toLowerCase()){pr=w[w.length-1];no=w.slice(0,-1).join(' ')}
+ else if(w.length>=3&&w[1][0]===w[1][0].toLowerCase()){pr=w.slice(0,2).join(' ');no=w.slice(2).join(' ')}
+ else{pr=w[0];no=w.slice(1).join(' ')}
+ pr=pr.split(' ').filter(Boolean).map(x=>x.toLowerCase()==='et'?'et':tcase(x)).join(' ');no=tname(no);if(extra)pr=(pr+' (+ '+tname(extra)+')').trim();return [pr,no]}
+function normTel(v){if(v==null)return '';let s=String(v).trim().replace(/^tel:/i,'').replace(/[\s-]+$/,'');if(!/\d/.test(s))return '';if(/[a-z(]/i.test(s))return s;let d=s.replace(/[^\d+]/g,'');if(d.startsWith('+33'))d='0'+d.slice(3);else if(d.startsWith('33')&&d.length===11)d='0'+d.slice(2);else if(d.length===9&&/^[67]/.test(d))d='0'+d;return /^0\d{9}$/.test(d)?d.match(/../g).join(' '):s}
 const hid=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 /* contacts : en-tête avec NOM et FAM. / BUI. / CPL. (ou Famille / Solo / Duo) */
 function parseCardex(sh,out){const R=sh.rows;const hi=R.findIndex(r=>r.some(c=>nk(c)==='nom')&&r.some(c=>/^(fam|bui|cpl|solo|duo|coupl)/.test(nk(c))));if(hi<0)return false;const H=R[hi].map(nk);const col=t=>H.findIndex(h=>t.test(h));
@@ -1629,13 +1643,14 @@ function parseCardex(sh,out){const R=sh.rows;const hi=R.findIndex(r=>r.some(c=>n
  const hc=H.map((h,j)=>[j,hotelsOf(R[hi][j])]).filter(([j,l])=>l.length&&![cN,cP,cT,cE,cC,cF,cB,cD,cNo].includes(j));
  const done=/effectu/i.test(sh.name);const ok=v=>v!=null&&String(v).trim()!==''&&!/^(non|no|x?false|0)$/i.test(String(v).trim());
  for(const r of R.slice(hi+1)){const raw=r[cN];if(!raw||typeof raw!=='string'||/^(anciens|en cours|nom)$/i.test(raw.trim()))continue;let pr,no;const full=tname(raw);
-  if(cP>=0){pr=tname(r[cP]||'');no=full}else{const w=full.split(' ');if(w.length===1){pr=String(raw).trim()===String(raw).trim().toUpperCase()?'':w[0];no=pr?'':w[0]}else if(done){no=w[0];pr=w.slice(1).join(' ')}else{pr=w[0];no=w.slice(1).join(' ')}}
-  const c={prenom:pr,nom:no,contact:cC>=0&&r[cC]?tname(r[cC]):'',tel:cT>=0&&r[cT]?String(r[cT]).trim():'',email:cE>=0&&r[cE]?String(r[cE]).trim().toLowerCase():'',famille:cF>=0&&ok(r[cF]),business:cB>=0&&ok(r[cB]),couple:cD>=0&&ok(r[cD]),hotels:[...new Set(hc.filter(([j])=>ok(r[j])).flatMap(([,l])=>l))],notes:cNo>=0?r.slice(cNo,cNo+4).filter(x=>x!=null&&String(x).trim()).map(x=>String(x).trim()).join(' · '):'',passage:''};
-  if(c.tel&&/^[1-9]\d{8}$/.test(c.tel))c.tel='0'+c.tel;
+  if(cP>=0){pr=tname(r[cP]||'');no=full}else if(done){const w=String(raw).trim().split(/\s+/);no=tname(w[0]);pr=tname(w.slice(1).join(' '))}else[pr,no]=splitName(raw);
+  const c={prenom:pr,nom:no,contact:cC>=0&&r[cC]?tname(r[cC]):'',tel:cT>=0?normTel(r[cT]):'',email:cE>=0&&r[cE]?String(r[cE]).trim().toLowerCase():'',famille:cF>=0&&ok(r[cF]),business:cB>=0&&ok(r[cB]),couple:cD>=0&&ok(r[cD]),hotels:[...new Set(hc.filter(([j])=>ok(r[j])).flatMap(([,l])=>l))],notes:cNo>=0?r.slice(cNo,cNo+4).filter(x=>x!=null&&String(x).trim()).map(x=>String(x).trim()).join(' · '):'',passage:''};
+  if(cT>=0&&r[cT]!=null&&String(r[cT]).trim()&&!c.tel)c.notes=(c.notes?c.notes+' · ':'')+'Téléphone : '+String(r[cT]).trim();
   impAddCx(out,c)}return true}
-function impAddCx(out,c){const k=nk(c.prenom+c.nom),k2=nk(c.nom+c.prenom);let o=out.cardex.find(x=>nk(x.prenom+x.nom)===k||nk(x.prenom+x.nom)===k2);
- if(!o){const e=CARDEX.find(x=>nk(x.prenom+x.nom)===k||nk(x.prenom+x.nom)===k2);o={id:e?e.id:'cx'+hid(k),prenom:c.prenom,nom:c.nom,contact:'',tel:'',email:'',famille:false,business:false,couple:false,hotels:[],notes:'',passage:''};out.cardex.push(o)}
- ['contact','tel','email'].forEach(f=>{if(c[f]&&!o[f])o[f]=c[f]});['famille','business','couple'].forEach(f=>{o[f]=o[f]||!!c[f]});o.hotels=[...new Set([...o.hotels,...(c.hotels||[])])];if(c.notes&&!o.notes.includes(c.notes))o.notes=(o.notes?o.notes+' · ':'')+c.notes;return o}
+function impAddCx(out,c){const p0=String(c.prenom||'').split(' (+')[0];const k=nk(p0+c.nom),k2=nk(c.nom+p0);const ck=x=>nk(String(x.prenom||'').split(' (+')[0]+x.nom);let o=out.cardex.find(x=>ck(x)===k||ck(x)===k2);
+ if(!o&&(!c.nom||!p0)){const one=nk(p0||c.nom);const m=[...out.cardex,...CARDEX].filter(x=>nk(String(x.prenom||'').split(' (+')[0])===one||(!p0&&nk(x.nom)===one));const ids=[...new Set(m.map(x=>x.id))];if(ids.length===1)o=out.cardex.find(x=>x.id===ids[0])}
+ if(!o){const e=CARDEX.find(x=>ck(x)===k||ck(x)===k2)||(!c.nom||!p0?(()=>{const one=nk(p0||c.nom);const m=CARDEX.filter(x=>nk(String(x.prenom||'').split(' (+')[0])===one||(!p0&&nk(x.nom)===one));return m.length===1?m[0]:null})():null);o={id:e?e.id:'cx'+hid(k),prenom:c.prenom,nom:c.nom,contact:'',tel:'',email:'',famille:false,business:false,couple:false,hotels:[],notes:'',passage:''};out.cardex.push(o)}
+ ['contact','tel','email'].forEach(f=>{if(c[f]&&!o[f])o[f]=c[f]});if(c.nom&&!o.nom)o.nom=c.nom;if(c.prenom&&!o.prenom)o.prenom=c.prenom;['famille','business','couple'].forEach(f=>{o[f]=o[f]||!!c[f]});o.hotels=[...new Set([...o.hotels,...(c.hotels||[])])];if(c.notes&&!o.notes.includes(c.notes))o.notes=(o.notes?o.notes+' · ':'')+c.notes;return o}
 /* fichier YTD : blocs « Mois » (une colonne par mois) avec une ligne « Score Global » */
 function parseYtd(sh,out,yr){const R=sh.rows;let n=0;R.forEach((r,i)=>r.forEach((c,j)=>{if(nk(c)!=='mois')return;const up=R[i-1]||[];let h='';for(let jj=j;jj<j+10&&!h;jj++)h=hotel1(up[jj]);if(!h)return;
  const si=R.findIndex((x,ii)=>ii>i&&ii<i+20&&nk(x[j]).startsWith('scoreglobal'));if(si<0)return;
@@ -1649,44 +1664,51 @@ function parseSuivi(sh,out,yr){const R=sh.rows;let per=null,hotel='',n=0;
    const name=tname(s.split(/[(\d]/)[0].replace(/[,;:–-]+\s*$/,''));if(!name)return;const dp=s.slice(name.length);
    let m=monthIn(dp);const sl=[...dp.matchAll(/\d{1,2}\s*\/\s*(\d{1,2})(?!\d)/g)];if(!m&&sl.length)m=+sl[0][1];if(m>12)m=0;const dd=/(\d{1,2})/.exec(dp);let d=dd?+dd[1]:0;
    if(!m&&p.m)m=p.m;let y=p.y;const yy=/\b(20\d\d)\b/.exec(dp);if(yy)y=+yy[1];
-   out.pass.push({hotel,format:fmt,name,y,m,q:p.q||Math.ceil((m||p.m)/3),d:d>=1&&d<=31?d:0,src:s});n++})});return n>0}
-async function impRun(){const files=IMPQ.splice(0);if(!files.length)return;const out={cardex:[],scores:{},pass:[],manual:[],kinds:[]};
+   const rg=/(\d{1,2})\s*(?:-|au|\/)\s*(\d{1,2})\s*(?:\/|[a-zé]{3,})/i.exec(dp);const d2=rg&&+rg[2]>+rg[1]&&+rg[2]<=31?+rg[2]:0;
+   out.pass.push({hotel,format:fmt,name,y,m,q:p.q||Math.ceil((m||p.m)/3),d:d>=1&&d<=31?d:0,d2,src:s});n++})});return n>0}
+async function impRun(){const files=IMPQ.splice(0);if(!files.length)return;const out={cardex:[],scores:{},pass:[],manual:[],audits:[],remove:[],kinds:[]};
  if(API.on&&CX.state!=='ok'){try{await loadCardex()}catch(e){}}
  for(const f of files){try{const yr=+((/20\d\d/.exec(f.name)||[])[0])||new Date().getFullYear();
-  if(/\.json$/i.test(f.name)){const j=JSON.parse(await f.text());(j.cardex||[]).forEach(c=>{const o=impAddCx(out,c);if(c.id&&!CARDEX.some(x=>x.id===o.id))o.id=c.id});(j.manual||[]).forEach(d=>out.manual.push(d));out.kinds.push(f.name);continue}
+  if(/\.json$/i.test(f.name)){const j=JSON.parse(await f.text());(j.cardex||[]).forEach(c=>{const o=impAddCx(out,c);if(c.id&&!CARDEX.some(x=>x.id===o.id))o.id=c.id});(j.manual||[]).forEach(d=>out.manual.push(d));(j.audits||[]).forEach(a=>(out.audits=out.audits||[]).push(a));out.remove=[...(out.remove||[]),...(j.remove||[])];out.kinds.push(f.name);continue}
   const sheets=await readXlsx(f);let any=false;for(const sh of sheets){any=parseCardex(sh,out)||parseYtd(sh,out,yr)||parseSuivi(sh,out,yr)||any}if(any)out.kinds.push(f.name);else toast('Rien de reconnu dans '+f.name)}
   catch(e){toast(f.name+' : fichier illisible')}}
- impBuild(out);IMP={...(IMP&&IMP.keep?IMP:{}),...out};if(!out.cardex.length&&!out.manual.length){toast('Rien à importer');return}impShow()}
+ impBuild(out);IMP={...(IMP&&IMP.keep?IMP:{}),...out};if(!out.cardex.length&&!out.manual.length&&!out.audits.length){toast('Rien à importer');return}impShow()}
 /* passages + scores → audits déjà réalisés, reliés au cardex (contact créé s'il manque) */
 function impBuild(out){if(!out.pass.length&&!Object.keys(out.scores).length)return;const today=TODAY;const used={};const ids={};
  const pid=(h,ym)=>{let id='y'+ym.slice(2,4)+'-'+nk(h).replace(/[^a-z]/g,'').slice(0,12)+'-'+ym.slice(5,7);if(ids[id]){let i=2;while(ids[id+'-'+i])i++;id+='-'+i}ids[id]=1;return id};
  const sc=(h,ym)=>(out.scores[h]||{})[ym];
- const P=out.pass.map(p=>({...p})).filter(p=>{if(p.m){const dt=`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d||15).padStart(2,'0')}`;return dt<=today}return `${p.y}-${String(p.q*3-2).padStart(2,'0')}-01`<=today});
- P.filter(p=>p.m).forEach(p=>{used[p.hotel+'|'+p.y+'-'+String(p.m).padStart(2,'0')]=1});
- P.filter(p=>!p.m).forEach(p=>{const ms=[p.q*3,p.q*3-1,p.q*3-2].map(m=>p.y+'-'+String(m).padStart(2,'0'));const f=ms.find(ym=>sc(p.hotel,ym)!=null&&!used[p.hotel+'|'+ym]);const ym=f||ms[1];p.m=+ym.slice(5);used[p.hotel+'|'+ym]=1});
  const link=p=>{const k=nk(p.name);const all=[...out.cardex,...CARDEX.filter(c=>!out.cardex.some(o=>o.id===c.id))];let c=all.find(x=>nk(x.prenom+x.nom)===k||nk(x.nom+x.prenom)===k);
   const w=p.name.split(' ');const up=p.src.split(/[(\d]/)[0].trim();const one=w.length===1;const isNom=one&&up===up.toUpperCase();
   if(!c){const tk=p.name.split(' ').map(nk).filter(x=>x.length>2);let cand;
    if(tk.length>1)cand=all.filter(x=>{const xt=(x.prenom+' '+x.nom).split(/[\s-]+/).map(nk);return tk.every(t=>xt.includes(t))});
-   else if(tk.length===1&&tk[0].length>3){const f=isNom?x=>(x.nom||'').split(/[\s-]+/).map(nk).includes(tk[0]):x=>nk((x.prenom||'').split(/[\s-]+/)[0])===tk[0];cand=all.filter(f);if(cand.length>1||isNom)cand=cand.filter(x=>(x.hotels||[]).includes(p.hotel))}
+   else if(tk.length===1&&tk[0].length>3){const f=isNom?x=>nk(x.nom)===tk[0]||(x.nom||'').split(/[\s-]+/).map(nk).includes(tk[0]):x=>nk((x.prenom||'').split(/[\s-]+/)[0])===tk[0]||nk(x.prenom)===tk[0];cand=all.filter(x=>x.prenom||x.nom).filter(f);if(cand.length>1)cand=cand.filter(x=>(x.hotels||[]).includes(p.hotel))}
    if((!cand||!cand.length)&&tk.length>1){const st=p.name.split(/[\s-]+/).map(nk);cand=all.filter(x=>{const xt=(x.prenom+' '+x.nom).split(/[\s-]+/).map(nk).filter(t=>t.length>2);return xt.length&&xt.every(t=>st.includes(t))})}
-   if(cand&&cand.length===1)c=cand[0]}
-  const base={prenom:one?(isNom?'':w[0]):w[0],nom:one?(isNom?w[0]:''):w.slice(1).join(' '),hotels:[p.hotel],[p.format]:true,notes:c?'':'Ajouté depuis le suivi : coordonnées à compléter.'};
+   if(cand&&cand.length===1){c=cand[0];const ex=p.name.split(' ').slice((c.prenom||'').split(/[\s]+/).length);if(!c.nom&&tk.length>1&&ex.length){const o=impAddCx(out,{prenom:c.prenom,nom:''});o.nom=ex.join(' ');c=o}}}
+  const sp=splitName(up);const base={prenom:sp[0],nom:sp[1],hotels:[p.hotel],[p.format]:true,notes:c?'':'Ajouté depuis le suivi par mois : coordonnées à compléter.'};
   return impAddCx(out,c?{prenom:c.prenom,nom:c.nom,hotels:[p.hotel],[p.format]:true}:base)};
+ out.audits=out.audits||[];out.pass.filter(p=>p.m&&p.d).forEach(p=>{const f=`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`;if(f<=today)return;const c=link(p);const t=new Date(f+'T12:00:00');t.setDate(p.d2?p.d2:p.d+1);if(p.d2&&p.d2<p.d)t.setMonth(t.getMonth()+1);const id='p'+f.slice(2,4)+nk(p.hotel).replace(/[^a-z]/g,'').slice(0,8)+f.slice(5,7)+f.slice(8,10);
+  out.audits.push({id,format:p.format,hotel:p.hotel,channel:'site',from:f,to:t.toISOString().slice(0,10),who:'client',client:cxFull(c),email:c.email||'',notes:'',status:'nd',created:new Date().toISOString(),official:true,qv:4,slug:HOTEL_SLUG[p.hotel],season:seasonOf(f),source:'import'})});
+ const P=out.pass.map(p=>({...p})).filter(p=>{if(p.m){const dt=`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d||15).padStart(2,'0')}`;return dt<=today}return `${p.y}-${String(p.q*3-2).padStart(2,'0')}-01`<=today});
+ P.filter(p=>p.m).forEach(p=>{used[p.hotel+'|'+p.y+'-'+String(p.m).padStart(2,'0')]=1});
+ P.filter(p=>!p.m).forEach(p=>{const ms=[p.q*3,p.q*3-1,p.q*3-2].map(m=>p.y+'-'+String(m).padStart(2,'0'));const f=ms.find(ym=>sc(p.hotel,ym)!=null&&!used[p.hotel+'|'+ym]);const ym=f||ms[1];p.m=+ym.slice(5);used[p.hotel+'|'+ym]=1});
+
  P.forEach(p=>{const ym=p.y+'-'+String(p.m).padStart(2,'0');const c=link(p);const v=sc(p.hotel,ym);
   out.manual.push({id:pid(p.hotel,ym),hotel:p.hotel,from:ym+'-'+String(p.d||15).padStart(2,'0'),format:p.format,fmtUnknown:false,channel:'site',auditor:cxFull(c),cxId:c.id,score:v==null?null:v,blocks:{},p0:'',notes:v==null?'':'Score global du fichier YTD (ancien barème).',files:[],official:true,source:'import',by:USER.name||'Import',at:new Date().toISOString()})});
  Object.entries(out.scores).forEach(([h,o])=>Object.entries(o).forEach(([ym,v])=>{if(used[h+'|'+ym])return;out.manual.push({id:pid(h,ym),hotel:h,from:ym+'-15',format:'business',fmtUnknown:true,channel:'site',auditor:'',cxId:'',score:v,blocks:{},p0:'',notes:'Score global du fichier YTD (ancien barème).',files:[],official:true,source:'import',by:USER.name||'Import',at:new Date().toISOString()})}));
  out.manual.sort((a,b)=>a.hotel.localeCompare(b.hotel)||a.from.localeCompare(b.from))}
 function impShow(){const cx=IMP.cardex,ms=IMP.manual;const neu=cx.filter(c=>!CARDEX.some(x=>x.id===c.id)).length;
- openModal(`<h2>Import</h2><p class="sub">${IMP.kinds.map(esc).join(' · ')}</p><div class="grid g2" style="margin-top:12px">${cx.length?`<div class="kpi"><div class="t">Cardex</div><div class="v">${cx.length}</div><span class="small">${neu} nouveau${neu>1?'x':''}</span></div>`:''}${ms.length?`<div class="kpi"><div class="t">Audits réalisés</div><div class="v">${ms.length}</div><span class="small">${ms.filter(x=>x.score!=null).length} avec note · ${ms.filter(x=>x.cxId).length} avec contact</span></div>`:''}</div>
+ openModal(`<h2>Import</h2><p class="sub">${IMP.kinds.map(esc).join(' · ')}</p><div class="grid g3" style="margin-top:12px">${cx.length?`<div class="kpi"><div class="t">Cardex</div><div class="v">${cx.length}</div><span class="small">${neu} nouveau${neu>1?'x':''}</span></div>`:''}${ms.length?`<div class="kpi"><div class="t">Audits réalisés</div><div class="v">${ms.length}</div><span class="small">${ms.filter(x=>x.score!=null).length} avec note · ${ms.filter(x=>x.cxId).length} avec contact</span></div>`:''}${(IMP.audits||[]).length?`<div class="kpi"><div class="t">Passages prévus</div><div class="v">${IMP.audits.length}</div><span class="small">${IMP.audits.map(a=>esc(a.client.split(' ')[0])+' '+fd(a.from)).slice(0,4).join(' · ')}${IMP.audits.length>4?'…':''}</span></div>`:''}</div>
  ${ms.length?`<div class="impl"><table><thead><tr><th>Hôtel</th><th>Mois</th><th>Format</th><th>Client mystère</th><th>Note</th></tr></thead><tbody>${ms.map(d=>`<tr><td>${esc(d.hotel)}</td><td>${fm(d.from)}</td><td>${d.fmtUnknown?'❔':FORMATS[d.format]?FORMATS[d.format].ico+' '+FORMATS[d.format].l:''}</td><td>${esc(d.auditor||'—')}</td><td>${d.score==null?'—':fmtN(d.score)}</td></tr>`).join('')}</tbody></table></div>`:''}
  <div class="mfoot" style="justify-content:flex-end"><button class="btn sec" onclick="IMP=null;closeAll()">Annuler</button><button class="btn" id="imp-go" onclick="importRun()">Importer</button></div>`)}
 async function importRun(){const b=document.getElementById('imp-go');b.disabled=true;b.textContent='Import en cours…';const cx=IMP.cardex||[],ms=IMP.manual||[];
  const old=e=>/Action inconnue|inconnue/i.test(e.message||'');
  try{if(API.on){try{for(let i=0;i<cx.length;i+=40)await API.post({action:'cardexBulk',auth:authBody(),rows:cx.slice(i,i+40)})}catch(e){if(!old(e))throw e;for(const c of cx)await API.post({action:'cardexSet',auth:authBody(),row:c})}
-   try{for(let i=0;i<ms.length;i+=25)await API.post({action:'setBulk',auth:authBody(),items:ms.slice(i,i+25).map(d=>({c:'manual',id:d.id,data:d}))})}catch(e){if(!old(e))throw e;for(const d of ms)await put('manual',d.id,d)}}
+   const au=(IMP.audits||[]).filter(a=>!AUDITS.some(x=>x.id===a.id)),it=[...ms.map(d=>({c:'manual',id:d.id,data:d})),...au.map(a=>({c:'audits',id:a.id,data:a}))];
+   try{for(let i=0;i<it.length;i+=25)await API.post({action:'setBulk',auth:authBody(),items:it.slice(i,i+25)})}catch(e){if(!old(e))throw e;for(const x of it)await put(x.c,x.id,x.data)}
+   for(const id of (IMP.remove||[]))if(CARDEX.some(c=>c.id===id))await API.post({action:'cardexDel',auth:authBody(),id}).catch(()=>{})}
+  (IMP.audits||[]).forEach(a=>{if(!AUDITS.some(x=>x.id===a.id))AUDITS.push(a)});CARDEX=CARDEX.filter(c=>!(IMP.remove||[]).includes(c.id));
   cx.forEach(c=>{const n=cxNorm(c),i=CARDEX.findIndex(x=>x.id===c.id);if(i<0){CARDEX.push(n);return}const o=CARDEX[i];CARDEX[i]={...o,...Object.fromEntries(Object.entries(n).filter(([k,v])=>v&&(!Array.isArray(v)||v.length))),tel:o.tel||n.tel,email:o.email||n.email,notes:o.notes||n.notes,passage:o.passage||n.passage,famille:o.famille||n.famille,business:o.business||n.business,couple:o.couple||n.couple,hotels:[...new Set([...(o.hotels||[]),...n.hotels])]}});CX.state='ok';if(!API.on)try{localStorage.setItem('cx-local',JSON.stringify(CARDEX))}catch(e){}
-  ms.forEach(ingestManual);persist();closeAll();toast('Import terminé : '+cx.length+' contacts, '+ms.length+' audits');IMP=null;render()}
+  ms.forEach(ingestManual);persist();closeAll();toast('Import terminé : '+cx.length+' contacts, '+ms.length+' audits'+((IMP.audits||[]).length?', '+IMP.audits.length+' passages prévus':''));IMP=null;render()}
  catch(e){b.disabled=false;b.textContent='Réessayer';toast(e.message)}}
 
 function settings(){

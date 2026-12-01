@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v43-acces`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v45-cardex`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v43-acces`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v45-cardex`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -152,10 +152,20 @@
 - **Lien avec le cardex** : si le nom du client mystère correspond à un contact du cardex, l'audit apparaît dans la fiche du contact (avec la note), et le nom est cliquable dans l'audit.
 
 ## 8 quater. Import (Paramètres › Import, administrateurs)
-- Fichier `import-2026.json` fourni : 101 contacts du cardex (onglet « Répertoire DISPO » + « EFFECTUE ») et 44 audits 2026 (onglet « Suivi par mois » + score global du fichier « Calcul Audit YTD 2026 », ancien barème).
-- Un nouvel import met à jour sans doublon. Ce qui a été complété dans l'app (téléphone, e-mail, notes, hôtels, profils) est gardé.
-- Les audits dont le format n'est pas connu (Compiègne, Beaune, Monaco en début d'année) apparaissent dans le suivi par hôtel sur la ligne « ❔ Format non noté ».
-- Décembre 2026 et 2027 (passages prévus) ne sont pas importés : à planifier dans l'app.
+- **Automatique** : le script `v45-cardex` contient les données 2026 (118 contacts du cardex, 44 audits avec score global YTD et client mystère). Elles s'enregistrent toutes seules au premier chargement du site après le déploiement. Les audits importés que personne n'a modifiés sont mis à jour ; les fiches complétées dans l'app gardent leurs informations. Pour relancer : dans l'éditeur Apps Script, exécuter `importer2026` (les audits déjà présents ne sont pas écrasés).
+- **Glisser-déposer** : déposer dans la zone (ou cliquer) un ou plusieurs fichiers :
+  - Excel du cardex (onglets « Répertoire DISPO », « EFFECTUE », « Suivi par Mois ») ;
+  - Excel « Calcul Audit YTD » (ligne « Score Global » de chaque hôtel) ;
+  - fichier `.json` préparé.
+  Déposer le cardex et le YTD ensemble : chaque passage du suivi reçoit le score du mois, et le client mystère est relié à sa fiche (fiche créée s'il n'existe pas). Un tableau de contrôle s'affiche avant « Importer ».
+- **Sans doublon** : un nouvel import met à jour. Ce qui a été complété dans l'app (téléphone, e-mail, notes, hôtels, profils) est gardé.
+- **Liens entre les onglets** : un nom de famille seul (ex. « LEFEVRE ») ou un prénom seul (ex. « angélique ») est relié au contact du « Répertoire DISPO » s'il n'y en a qu'un ; sinon, une fiche est créée (« coordonnées à compléter »). Les passages à venir deviennent des audits planifiés.
+- **Règles de lecture du suivi** : les cases avec « ? » et les dates à venir sont ignorées ; sans date précise (colonne trimestre), le mois retenu est celui du score YTD du trimestre.
+- **Format inconnu** : les scores YTD sans passage dans le suivi (ex. Compiègne janvier) vont sur la ligne « ❔ Format non noté » du suivi par hôtel.
+- Le glisser-déposer marche aussi pour les fichiers d'un audit déjà réalisé, les photos d'une question et les pièces jointes dans Échanges.
+
+## 8 quinquies. Questionnaires en cours
+- Librairie › Questionnaires en cours : 🗑 supprime un questionnaire commencé (souvent un test). L'audit disparaît de la planification.
 
 ## 8 ter. Relecture et restitution
 - **Changer une réponse en relecture** : dans un rapport, « 💬 Commenter » ou « ✏️ Modifier la réponse » permet de passer une réponse en Oui, Non, N/A ou Non observé. La réponse du client reste visible et peut être rétablie ; la note se recalcule.
