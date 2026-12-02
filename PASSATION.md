@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v49-canva`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v50-fiche`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v49-canva`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v50-fiche`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -152,7 +152,7 @@
 - **Lien avec le cardex** : si le nom du client mystère correspond à un contact du cardex, l'audit apparaît dans la fiche du contact (avec la note), et le nom est cliquable dans l'audit.
 
 ## 8 quater. Import (Paramètres › Import, administrateurs)
-- **Automatique** : le script `v49-canva` contient les données 2026 (118 contacts du cardex, 44 audits avec score global YTD et client mystère). Elles s'enregistrent toutes seules au premier chargement du site après le déploiement. Les audits importés que personne n'a modifiés sont mis à jour ; les fiches complétées dans l'app gardent leurs informations. Pour relancer : dans l'éditeur Apps Script, exécuter `importer2026` (les audits déjà présents ne sont pas écrasés).
+- **Automatique** : le script `v50-fiche` contient les données 2026 (118 contacts du cardex, 44 audits avec score global YTD et client mystère). Elles s'enregistrent toutes seules au premier chargement du site après le déploiement. Les audits importés que personne n'a modifiés sont mis à jour ; les fiches complétées dans l'app gardent leurs informations. Pour relancer : dans l'éditeur Apps Script, exécuter `importer2026` (les audits déjà présents ne sont pas écrasés).
 - **Glisser-déposer** : déposer dans la zone (ou cliquer) un ou plusieurs fichiers :
   - Excel du cardex (onglets « Répertoire DISPO », « EFFECTUE », « Suivi par Mois ») ;
   - Excel « Calcul Audit YTD » (ligne « Score Global » de chaque hôtel) ;
@@ -186,7 +186,7 @@
 - **Plan d'action** : sur un audit réalisé, « Plan d'action sur les parties sous l'objectif » crée le plan avec une action par partie en dessous de l'objectif.
 - **Janvier** (Compiègne, Beaune, Monaco) : audit produit interne, sans client mystère ; seul le score global est connu.
 
-## 8 octies. Automatismes et sécurité (script v49-canva)
+## 8 octies. Automatismes et sécurité (script v50-fiche)
 - **Sauvegarde** : copie du Google Sheet chaque nuit dans le dossier Drive « Alfred Audit Sauvegardes », 30 copies gardées. Nécessite le déclencheur quotidien : dans Apps Script, exécuter une fois `installTriggers`.
 - **Client mystère** : lien du questionnaire envoyé par e-mail 3 jours avant l'arrivée, rappel 2 jours après le départ s'il n'a pas répondu. Sans réseau au moment de l'envoi, le questionnaire part tout seul au retour de la connexion.
 - **Échanges** : un e-mail récapitulatif par jour et par personne pour les messages non lus (les rapports partagés restent signalés tout de suite).
@@ -198,6 +198,13 @@
 - **Cardex** : disponibilités (semaine, week-end, mois) et filtre « Disponible en … » ; alerte de doublon à l'enregistrement (même nom ou même téléphone).
 - **PDF** : bouton « 🖨 PDF » sur chaque rapport (impression ou enregistrement en PDF depuis le navigateur).
 - **Fichier `sw.js`** : à déposer sur GitHub avec index.html ; il garde sur l'appareil les fichiers lourds (modules Excel et PowerPoint, photos des standards) pour accélérer l'ouverture.
+
+## 8 nonies. Fiche d'un audit réalisé, archivage des discussions (v50-fiche)
+- **Fiche récapitulative** : un toucher sur un audit réalisé dans Planification (programme et calendrier), dans Suivi par hôtel ou dans la fiche d'un client mystère ouvre la fiche de l'audit : nom, profil, canal, arrivée, départ, chambre, demande spécifique, problème rencontré, retour d'expérience, note globale en étoiles, score global, scores par partie (accueil, produit, petit-déjeuner, service, conformité) et par type de question. Les fiches des 41 audits 2026 viennent des rapports Canva.
+- **Droits** : tout le monde voit la fiche. Les administrateurs ont en plus « Modifier le contact » et « Modifier l'audit ».
+- **Saisie** (« Audit déjà réalisé ») : chambre, canal, note en étoiles, demande, problème, retour, score global, scores par partie et par type. Dès l'enregistrement, programme, calendrier, suivi par hôtel, fiche du client et Performances sont à jour (même donnée partout). Les questionnaires remplis par les clients mystères mettent aussi Performances à jour à leur arrivée.
+- **Échanges › Archiver** (🗄 dans l'en-tête d'une discussion) : la discussion passe dans le filtre « Archivées », pour vous seulement. Elle revient d'elle-même au prochain message ; ↩︎ la désarchive.
+- **Données** : l'import (fichier `import-2026.gs`, version 2026-12-02a) complète les audits 2026 avec leur fiche. Un audit déjà modifié à la main dans l'app n'est pas écrasé.
 
 ## 9. Déroulé d'un audit
 1. « + Nouvel audit » : il est prérempli avec le premier mois sans audit dans le programme. Choisir le format, l'hôtel, le canal, les dates et le client mystère.
