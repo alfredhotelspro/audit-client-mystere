@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v50-fiche`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v51-charte`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v50-fiche`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v51-charte`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -206,6 +206,25 @@
 - **Échanges › Archiver** (🗄 dans l'en-tête d'une discussion) : la discussion passe dans le filtre « Archivées », pour vous seulement. Elle revient d'elle-même au prochain message ; ↩︎ la désarchive.
 - **Données** : l'import (fichier `import-2026.gs`, version 2026-12-02a) complète les audits 2026 avec leur fiche. Un audit déjà modifié à la main dans l'app n'est pas écrasé.
 
+## 8 decies. Coordonnées du client, rôle Équipe opérations, sauvegardes, charte (v51-charte)
+
+- **Coordonnées en premier** : un client mystère qui ouvre son lien remplit d'abord « Mes coordonnées » (prénom, nom, téléphone, e-mail, contact chez Alfred Hotels, formats, hôtels, disponibilités). À la validation, le script crée ou complète sa fiche du cardex (recherche par fiche déjà liée, e-mail, téléphone, puis prénom + nom) et relie l'audit à cette fiche. Sans réseau, la fiche part avec le questionnaire. Le téléphone et l'e-mail ne sont gardés que dans le cardex, pas dans les réponses. Le journal note « création auto » ou « mise à jour auto ».
+- **Rôle « Équipe opérations »** : consultation des audits, rapports, plans et performances, et lecture des questionnaires (Librairie › Voir le questionnaire). Pas de cardex (onglet masqué, refusé aussi par le script), pas de lancement d'audit, pas de modification des questions.
+- **Sauvegardes** (Paramètres › Sauvegardes, administrateurs) :
+  - Chaque nuit, copie complète du Google Sheet (données, cardex, comptes, échanges, journal) dans le dossier Drive « Alfred Audit Sauvegardes » ; 40 copies gardées.
+  - Le code du site publié sur GitHub (index.html, sw.js, bibliothèques, photos de référence) est copié dans « Code du site » à chaque changement ; 10 versions gardées.
+  - « Sauvegarder maintenant », « Télécharger les données (.json) », et « Restaurer » sur une sauvegarde (taper RESTAURER ; une copie de l'état actuel est faite juste avant).
+  - Les photos et fichiers restent dans leur dossier Drive (corbeille Drive : 30 jours).
+  - Garder aussi une copie de `apps-script.gs` (le code du script n'est pas copié automatiquement).
+- **Charte Alfred Hotels** : polices ABC Diatype (texte) et ABC Diatype Edu (titres) ; couleurs limitées à #9DB49D, #2A371F, #FFFDF0, #2A0C0D, #1F1F1F, #974528, #FF9999 et leurs transparences (site et exports Excel / présentation) ; photo de fond passée en teinte vert sauge ; icônes au trait à la place des emojis.
+  - Polices : déposer les fichiers sous licence dans un dossier `fonts/` du dépôt GitHub : `ABCDiatype-Regular.woff2`, `ABCDiatype-Medium.woff2`, `ABCDiatypeEdu-Regular.woff2`, `ABCDiatypeEdu-Medium.woff2`. Sans eux, le site utilise Outfit et Sora.
+- **Protection des données saisies** : les mises à jour du site (index.html) et du script ne touchent jamais aux données, qui sont dans le Google Sheet. Les imports (fichier `import-2026.gs` ou glisser-déposer Excel dans Paramètres › Import) :
+  - font d'abord une copie complète du Google Sheet (« avant import ») ;
+  - ne remplissent que les cases vides du cardex : coordonnées, contact Alfred, formats, hôtels, disponibilités, passages et commentaires saisis dans le site ne sont jamais remplacés ;
+  - ne recréent pas un contact supprimé dans le site ;
+  - ne modifient pas un audit réalisé modifié ou supprimé dans le site, ni un passage prévu existant ; un audit importé jamais touché est complété sans perdre sa fiche ni ses scores par partie.
+- **Nouvelle autorisation** : le script lit le site publié (sauvegarde du code). Après la mise à jour, exécuter une fois `installTriggers` dans l'éditeur et accepter l'autorisation demandée.
+
 ## 9. Déroulé d'un audit
 1. « + Nouvel audit » : il est prérempli avec le premier mois sans audit dans le programme. Choisir le format, l'hôtel, le canal, les dates et le client mystère.
 2. Envoyer le lien ou l'e-mail de bienvenue au client. Créer les audits depuis l'adresse GitHub Pages.
@@ -224,5 +243,5 @@
 
 - **Accès** : Librairie › Modifier les questions.
 - **Ce qu'on peut changer** : texte, étape, moment, bloc de notation, priorité (le coefficient suit), périmètre, canal, équipement, applicabilité, justificatif.
-- **Historique** : le bouton « 🕘 Historique des modifications » montre qui a changé quoi et quand.
+- **Historique** : le bouton « Historique des modifications » montre qui a changé quoi et quand.
 - **Retirer une question** : c'est réversible.
