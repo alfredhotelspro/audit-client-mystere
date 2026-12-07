@@ -1122,10 +1122,10 @@ function planning(){
 
 
 /* ===== Annulation d'un audit (ex. audit test) : il disparaît partout et son lien ne fonctionne plus ===== */
-const CANCELLED=new Set((()=>{try{return JSON.parse(localStorage.getItem('cancelled-ids')||'[]')}catch(e){return []}})());
-function purgeCancelled(){AUDITS.filter(a=>a.cancelled).forEach(a=>CANCELLED.add(a.id));if(!CANCELLED.size)return;
+const CANCELLED=new Set((()=>{try{return JSON.parse(localStorage.getItem('cancelled-ids')||'[]').filter(x=>x)}catch(e){return []}})());
+function purgeCancelled(){AUDITS.filter(a=>a.cancelled&&a.id).forEach(a=>CANCELLED.add(a.id));CANCELLED.delete(undefined);CANCELLED.delete(null);CANCELLED.delete('');if(!CANCELLED.size)return;
  const rm=(arr,f)=>{for(let i=arr.length-1;i>=0;i--)if(f(arr[i]))arr.splice(i,1)};
- rm(AUDITS,a=>CANCELLED.has(a.id));rm(REPORTS,r=>CANCELLED.has(r.audit));rm(PLANS,p=>CANCELLED.has(String(p.id).replace(/^pc/,'')))}
+ rm(AUDITS,a=>a.id&&CANCELLED.has(a.id));rm(REPORTS,r=>!r.light&&r.audit&&CANCELLED.has(r.audit));rm(PLANS,p=>p.id&&CANCELLED.has(String(p.id).replace(/^pc/,'')))}
 const delBtn=id=>`<button class="delbtn" aria-label="Supprimer cet audit" title="Supprimer cet audit" onclick="event.stopPropagation();cancelAudit('${id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8"/></svg></button>`;
 function cancelAudit(id){const a=AUDITS.find(x=>x.id===id);if(!a)return;openModal(`<h2>Êtes-vous sûr de vouloir supprimer cet audit ?</h2><p class="sub">${esc(auditLabel(a))} · ${esc(a.client)}${a.from?' · '+fd(a.from):''}</p><p>Il disparaîtra de la planification, des rapports et des performances. Son lien client ne fonctionnera plus.</p><div class="mfoot"><button class="btn sec" onclick="closeAll()">Non, garder</button><button class="btn danger" onclick="doCancel('${id}')">Oui, supprimer</button></div>`)}
 async function doCancel(id){CANCELLED.add(id);try{localStorage.setItem('cancelled-ids',JSON.stringify([...CANCELLED]))}catch(e){}closeAll();
