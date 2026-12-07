@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v51-charte`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v52-scores`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v51-charte`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v52-scores`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -223,6 +223,7 @@
   - ne remplissent que les cases vides du cardex : coordonnées, contact Alfred, formats, hôtels, disponibilités, passages et commentaires saisis dans le site ne sont jamais remplacés ;
   - ne recréent pas un contact supprimé dans le site ;
   - ne modifient pas un audit réalisé modifié ou supprimé dans le site, ni un passage prévu existant ; un audit importé jamais touché est complété sans perdre sa fiche ni ses scores par partie.
+- **Scores (v52-scores)** : un passage noté dans le cardex disparaît des « scores non saisis » dès qu'un audit existe pour le même hôtel, le même mois ou le même client mystère. « Saisir les scores » depuis la fiche transforme le passage en audit réalisé (même si la date d'arrivée tombe dans un autre mois). L'import Calcul YTD remplit le score des audits saisis sans score, sans créer de doublon pour le même hôtel et le même mois, et sans remplacer un score saisi à la main ; le message de fin indique combien d'audits ont été créés ou complétés.
 - **Nouvelle autorisation** : le script lit le site publié (sauvegarde du code). Après la mise à jour, exécuter une fois `installTriggers` dans l'éditeur et accepter l'autorisation demandée.
 
 ## 9. Déroulé d'un audit
