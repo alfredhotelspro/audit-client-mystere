@@ -252,3 +252,13 @@
 - **Ce qu'on peut changer** : texte, étape, moment, bloc de notation, priorité (le coefficient suit), périmètre, canal, équipement, applicabilité, justificatif.
 - **Historique** : le bouton « Historique des modifications » montre qui a changé quoi et quand.
 - **Retirer une question** : c'est réversible.
+
+## v55 · Simplification (09/12/2026)
+- Questionnaire : étape « Mon avis client » (avis façon Booking) séparée de l'étape « Marque » (AVI.01-10). « Commentaire libre » obligatoire (120 caractères min., champ r3) avant l'envoi. Les mentions « Point critique » / « Bonus » ne sont plus affichées au client.
+- Un seul filtre hôtel : celui de l'en-tête (les bascules « Tous les hôtels » dans Performances, Rapports et Planification sont supprimées).
+- Performances : 4 onglets (En un coup d'œil, YTD, Marque, Comparer les hôtels), nouveau questionnaire uniquement. YTD par moment du parcours (Arrivée, Chambre, Salle de bain, Petit-déjeuner, Espaces communs, Départ), conformité pondérée par les coefficients. L'ancien calcul YTD (barème 2026) reste en archive dans l'onglet YTD.
+- Rapport : blocs sans poids ni points, codes de questions retirés, KPI Note finale / Points critiques / Bonus-malus.
+- Présentation : Fiche récap → Avis client et espaces → Score global en blocs (vert = objectif atteint, rose = sous l'objectif) → Top & flop YTD (hôtel et groupe).
+- Planification : une seule vue « Planning » (suivi par hôtel + calendrier), quota annuel de 12 coloré selon l'avancement, alerte quand le quota n'est pas tenu.
+- Échanges : filtres Toutes / Non lues / Groupes / Privées (plus de filtre « Rapports »).
+- Aucun changement du script Apps Script.
