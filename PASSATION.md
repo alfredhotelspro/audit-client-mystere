@@ -88,9 +88,9 @@
   - `cardex_app` : répertoire des clients mystère.
   - `fils` et `messages` : la partie Échanges.
 - **À supprimer** : l'ancien onglet cardex importé, s'il existe encore.
-- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v52-scores`).
+- **Script** : Extensions › Apps Script (fichier `apps-script.gs`, version `v54-ytd`).
   - Mise à jour : coller le code, enregistrer, puis Déployer › Gérer les déploiements › crayon › Version : Nouvelle version › Déployer.
-  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v52-scores`.
+  - Vérification : ouvrir l'adresse /exec?ping=1. La réponse doit indiquer `v54-ytd`.
 - **Tâches automatiques** : dans l'éditeur Apps Script, choisir la fonction `installTriggers` puis Exécuter, une seule fois, et accepter les autorisations (e-mails, Drive). Chaque matin vers 8 h, le script :
   - envoie un rappel au client mystère 2 jours après son départ si le questionnaire n'est pas envoyé ;
   - envoie un e-mail aux administrateurs pour les questionnaires reçus (avec le nombre de points critiques) et les plans d'action à 3 jours de l'échéance ;
@@ -224,6 +224,12 @@
   - ne recréent pas un contact supprimé dans le site ;
   - ne modifient pas un audit réalisé modifié ou supprimé dans le site, ni un passage prévu existant ; un audit importé jamais touché est complété sans perdre sa fiche ni ses scores par partie.
 - **Scores (v52-scores)** : un passage noté dans le cardex disparaît des « scores non saisis » dès qu'un audit existe pour le même hôtel, le même mois ou le même client mystère. « Saisir les scores » depuis la fiche transforme le passage en audit réalisé (même si la date d'arrivée tombe dans un autre mois). L'import Calcul YTD remplit le score des audits saisis sans score, sans créer de doublon pour le même hôtel et le même mois, et sans remplacer un score saisi à la main ; le message de fin indique combien d'audits ont été créés ou complétés.
+- **Calcul YTD (v54-ytd)** : Performances › Calcul YTD reprend le tableau du fichier « Calcul Audit YTD » (parties, score global, types de questions, conciergerie, perception de la marque, colonne YTD = moyenne de l'année, hors cases vides) à partir des audits du site ; « Exporter en Excel » produit le même fichier. L'import du fichier YTD reprend aussi conciergerie et perception de la marque ; le formulaire d'audit les propose (facultatif).
+- **Barème 2027** : à partir du 1er janvier 2027, le score global est plafonné à 100 ; le dépassement s'affiche à part (« + x pts bonus »).
+- **Plans d'action automatiques** : un audit saisi (des 90 derniers jours), validé ou restitué crée un plan avec une action par partie sous l'objectif (et par point critique raté) ; responsable = directeur de l'hôtel, échéance 30 jours. Chaque lundi, le script envoie au directeur les plans en retard (copie aux administrateurs).
+- **Restitution** : bouton « Envoyer la restitution » sur la fiche d'un audit ; le mail contient un lien direct vers le rapport (#rapport-…). L'ouverture par le directeur est enregistrée (« Lu par … le … »).
+- **Tableau de bord** : bloc « Aujourd'hui » (audits de la semaine, questionnaires en retard, plans en retard, restitutions à envoyer, données à vérifier). Programme : scores verts (objectif atteint) ou roses ; sur téléphone, une carte par hôtel.
+- **Polices** : les fichiers fournis sont des versions d'essai (« Trial ») dont la licence interdit de les héberger sur un serveur public ; ils ne sont pas mis en ligne. Il faut une licence web Dinamo pour ABC Diatype / Diatype Edu, puis déposer les .woff2 dans `fonts/`.
 - **Nouvelle autorisation** : le script lit le site publié (sauvegarde du code). Après la mise à jour, exécuter une fois `installTriggers` dans l'éditeur et accepter l'autorisation demandée.
 
 ## 9. Déroulé d'un audit
