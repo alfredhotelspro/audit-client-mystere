@@ -262,3 +262,42 @@
 - Planification : une seule vue « Planning » (suivi par hôtel + calendrier), quota annuel de 12 coloré selon l'avancement, alerte quand le quota n'est pas tenu.
 - Échanges : filtres Toutes / Non lues / Groupes / Privées (plus de filtre « Rapports »).
 - Aucun changement du script Apps Script.
+
+## v58 · Profils Admin / Siège / Hôtel (cahier des charges V2, 10/12/2026)
+**Script Apps Script : version `v58-profils` — à redéployer (voir plus bas).**
+
+### Profils et accès
+- 3 rôles : Administrateur, Siège, Hôtel. Anciens rôles convertis automatiquement : Directeur d'hôtel → Hôtel ; Lecteur, Annotateur, Utilisateur, Équipe opérations → Siège.
+- Accès individuel (nouvelle colonne « Accès » de l'onglet comptes) : Lecture, Annoter, Modifier.
+  - Siège Lecture : consultation. Siège Annoter : déclarer une action réalisée, ajouter une photo. Siège Modifier : créer, modifier, valider la clôture, réouvrir les actions.
+  - Hôtel : son hôtel uniquement ; déclare une action réalisée (photo), sans clôture définitive.
+  - Administrateur Modifier : peut corriger un audit déjà publié (historisé dans le journal : auteur, date, motif, réponse avant → après). Les administrateurs existants sans accès renseigné gardent « Modifier ».
+- Seuls les administrateurs changent les rôles et accès (Paramètres › Comptes et accès), et ne peuvent pas retirer leur propre rôle administrateur.
+
+### Confidentialité appliquée par le serveur (fonction `all_`)
+- Siège / Hôtel ne reçoivent jamais : la planification (collection `audits`), les brouillons, les échanges avec l'auditeur, les rapports non publiés, l'identité des clients mystères (nom, e-mail, téléphone, fiche), les dates futures, le cardex, le journal, les messages.
+- Rapport publié = statut « Diffusé à l'hôtel ». Un plan d'action lié à un rapport n'est visible qu'une fois ce rapport publié.
+- Hôtel : uniquement les objets de son hôtel ; moyenne groupe reçue sous forme agrégée (document `config/agg`, recalculé par un administrateur à chaque ouverture du site, rapports publiés seulement). Pas de classement.
+- Écritures hors Admin : uniquement les plans d'action, contrôlés champ par champ (`planWriteOk_`).
+- Lien client : l'e-mail et le téléphone de l'auditeur sont retirés de la réponse publique ; la configuration publique n'inclut pas les agrégats.
+- Tests : `tconf.js` (71 contrôles, tous OK) + `safe1/safe2` (aucune donnée saisie perdue).
+
+### E-mails
+- Questionnaire envoyé par un client mystère → e-mail immédiat aux administrateurs avec le lien du rapport.
+- Rapport validé → bouton « Envoyer le rapport par mail » (administrateurs) ; l'envoi le publie.
+- Le récapitulatif quotidien des messages d'Échanges n'est plus envoyé qu'aux administrateurs ; le mail du lundi (plans en retard) ne contient que des plans de rapports publiés.
+
+### Écrans
+- « Dashboard » en haut à gauche = page d'accueil commune (présentation de la démarche, maquette de Lucien), sans raccourci vers les dashboards.
+- Menus par profil. Admin : Performances, Rapports, Planification, Plans d'action, Questionnaire. Siège : Performances, Rapports d'audit, Plans d'action, Standards. Hôtel : Mes performances, Mes rapports, Mes plans d'action, Standards.
+- Cloche de notifications (en haut à droite) : questionnaires reçus, rapports à envoyer, audits à planifier, données à vérifier (Admin) ; nouveaux rapports publiés, actions en retard ou à échéance (tous).
+- Performances sur 12 mois glissants. Vue groupe = template « Performance groupe ». Vue hôtel = template « Performance hôtel » + flèche « ‹ Tous les établissements », onglets « Rolling 12 derniers mois » (parcours par audit, Top 10 des bonus / malus, Admin et Siège) et « Marque ». Aucun impact bonus/malus affiché.
+- Échanges supprimé. « Nouvel audit » uniquement depuis l'onglet Questionnaire. Planification : sans « Liste » ; prochains audits en tête ; cardex « Jamais venus ».
+- Hôtels (Paramètres › Hôtels et équipements) : ajout d'un hôtel, date d'ouverture, objectif par hôtel. Quota : 1 audit par mois la première année d'ouverture, puis 1 par trimestre.
+- Rapport : encadrés « points critiques / non conformes / attentions / à transmettre » retirés ; section « Photos client » (intitulé exact de la question, cadre rouge si réponse « Non ») ; une réponse corrigée par un administrateur ne fait plus remonter en haut de page.
+- Présentation : Fiche récapitulative → Score global (dashboard de l'hôtel sur l'audit : note, parcours, blocs) → Avis client et espaces ; photos légendées avec l'intitulé exact de la question et le commentaire du client.
+- « Références alimentaires » → « Items PDJ » ; « YTD » → « 12 derniers mois ».
+
+### Points restant à décider
+- Rattachement éventuel d'un compte Hôtel à plusieurs établissements (non ouvert).
+- Les audits importés ont des identifiants prévisibles (p26…) qui servent aussi de lien client : à remplacer par des liens à jeton si l'on veut fermer totalement l'accès par URL devinée.
