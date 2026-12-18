@@ -1762,7 +1762,7 @@ function pdfSlide(sl,PX){const el=document.createElement('div');el.style.cssText
  for(const op of sl.ops){
   if(op[0]==='text'){const [,t,o]=op;const d=box(o);const m=o.margin!=null?(Array.isArray(o.margin)?o.margin:[o.margin,o.margin,o.margin,o.margin]):[3.6,7.2,3.6,7.2];d.style.padding=m.map(v=>pt(v)+'px').join(' ');d.style.display='flex';d.style.flexDirection='column';d.style.justifyContent=o.valign==='middle'?'center':o.valign==='bottom'?'flex-end':'flex-start';d.style.overflow='hidden';
    const inn=document.createElement('div');inn.style.cssText=`text-align:${o.align||'left'};line-height:1.2;white-space:pre-wrap;overflow-wrap:break-word;${runStyle({},o)}`;
-   if(Array.isArray(t)){let p=document.createElement('div');inn.appendChild(p);for(const r of t){const sp=document.createElement('span');sp.style.cssText=runStyle(r.options||{},o);if(!p.childNodes.length){p.style.fontSize=sp.style.fontSize;p.style.lineHeight='1.2'}sp.textContent=r.text;p.appendChild(sp);if(r.options&&r.options.breakLine){if(o.paraSpaceAfter)p.style.marginBottom=pt(o.paraSpaceAfter)+'px';p=document.createElement('div');inn.appendChild(p)}}if(!p.childNodes.length)p.remove()}else inn.textContent=String(t);
+   if(Array.isArray(t)){let p=document.createElement('div');inn.appendChild(p);for(const r of t){const sp=document.createElement('span');sp.style.cssText=runStyle(r.options||{},o);if(r.options&&r.options.bullet)sp.style.cssText+='display:block;padding-left:16px;text-indent:-12px;';if(!p.childNodes.length){p.style.fontSize=sp.style.fontSize;p.style.lineHeight='1.2'}sp.textContent=(r.options&&r.options.bullet?'•  ':'')+r.text;p.appendChild(sp);if(r.options&&r.options.breakLine){if(o.paraSpaceAfter)p.style.marginBottom=pt(o.paraSpaceAfter)+'px';p=document.createElement('div');inn.appendChild(p)}}if(!p.childNodes.length)p.remove()}else inn.textContent=String(t);
    d.appendChild(inn);if(o.fit==='shrink')d.dataset.fit=1;el.appendChild(d)}
   else if(op[0]==='shape'){const [,k,o]=op;const f=o.fill&&o.fill.color&&o.fill.type!=='none'?pdfCol(o.fill.color,o.fill.transparency):'transparent';const ln=o.line&&o.line.type!=='none'&&o.line.color?`${Math.max(0.7,pt(o.line.width||0.75))}px solid ${pdfCol(o.line.color)}`:'none';
    if(k==='line'){const d=box({x:o.x,y:o.y,w:o.w||0,h:o.h||0});if(!o.h){d.style.height='0';d.style.borderTop=ln}else{d.style.width='0';d.style.borderLeft=ln}el.appendChild(d);continue}
@@ -1801,7 +1801,7 @@ async function buildPpt(r,B,dry){
  const clean=t=>String(t||'').replace(/ \(note sur 5\)/,'');const LB=q=>q.code?(q.lab||clean(qText(q,r.hotel)).replace(/ \?$/,'')):(q.lab||clean(qText(q,r.hotel))).toUpperCase();
  /* étoiles dessinées (formes) : s'affichent quelle que soit la police */
  const starRow=(s,n,x,y,sz,col)=>{if(n==null)return;for(let i=0;i<5;i++)s.addShape(pres.shapes.STAR_5_POINT,{x:x+i*sz*1.18,y,w:sz,h:sz,fill:{color:i<n?(col||P.g):P.bg},line:{color:col||P.g,width:1}})};
- const foot=s=>T(s,"*Sur combien d'audits de l'année cette question a été positive / négative",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true});
+ const foot=s=>T(s,"Oui et Non 12 mois : nombre d'audits des 12 derniers mois où la réponse a été oui ou non",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true});
  const ZB=i=>i%2===0?{fill:{color:P.zebra}}:{};
  /* Tableau en flux : les lignes remplissent une ou deux colonnes par slide, chaque case a la hauteur de son texte */
  const flow=(mkSlide,head,rows,colW,o={})=>{const ncol=o.ncol||1,top=o.top||TOP,avail=(o.bottom||BOTTOM)-top,tw=colW.reduce((a,b)=>a+b,0);const hh=pptH(1,B)+0.04;
@@ -1812,7 +1812,7 @@ async function buildPpt(r,B,dry){
   for(let si=0;si<nsl;si++){const s=mkSlide(si,nsl);cols.slice(si*ncol,si*ncol+ncol).forEach((pg,ci)=>{
     s.addTable([head,...pg.map(i=>rows[i].cells)],{x:(o.x||X0)+ci*(tw+GAP),y:top,w:tw,colW,rowH:[hh,...pg.map(i=>hs[i])],fontFace:FF,fontSize:B,color:P.ink,border:o.border||{type:'none'},valign:'middle',margin:[0.03,0.08,0.03,0.08]})});if(o.after)o.after(s)}return nsl};
  const CW2=(W-GAP)/2;const QC2=[CW2-2.25,0.75,0.75,0.75];
- const qHead=lab=>[{text:lab,options:{bold:true,fontSize:B}},{text:MSH,options:{bold:true,fontSize:B,align:'center'}},{text:'12 M+*',options:{bold:true,fontSize:B,align:'center'}},{text:'12 M−*',options:{bold:true,fontSize:B,align:'center'}}];
+ const qHead=lab=>[{text:lab,options:{bold:true,fontSize:B}},{text:MSH,options:{bold:true,fontSize:B,align:'center'}},{text:'OUI 12 MOIS',options:{bold:true,fontSize:B-1,align:'center'}},{text:'NON 12 MOIS',options:{bold:true,fontSize:B-1,align:'center'}}];
  const qRow=(q,i,extra)=>{const [p,n]=ytd(q);const m=mark(A[q.id]);return {cells:[{text:LB(q)+(extra||''),options:{fontSize:B,...ZB(i)}},{...m,options:{...m.options,...ZB(i)}},{text:p,options:{fontSize:B,align:'center',...ZB(i)}},{text:n,options:{fontSize:B,align:'center',...ZB(i)}}]}};
  const span=(t,fill)=>({span:true,cells:[{text:t,options:{bold:true,fontSize:B,color:P.g,colspan:4,fill:{color:fill||P.ok}}}]});
  /* une slide par catégorie : la taille du texte baisse (jusqu'à 7 pt) pour tout faire tenir */
@@ -1891,39 +1891,61 @@ async function buildPpt(r,B,dry){
    if(v!=null)s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:gx+lw,y:y+rh*0.22,w:Math.max(0.05,bw*v/100),h:rh*0.36,fill:{color:col(v)},line:{type:'none'},rectRadius:0.08});
    T(s,v==null?'n/a':fmtN(v)+' %',{x:gx+lw+bw+0.1,y,w:0.9,h:rh*0.8,fontSize:B,bold:true,valign:'middle'})});
   T(s,'Vert : objectif atteint · Rose : sous l\'objectif',{x:X0,y:BOTTOM-0.2,w:8,h:0.26,fontSize:9,italic:true})}
+ /* ===== Lecture rapide : l'essentiel, le parcours, les points non conformes, les ressentis ===== */
+ const PSTG=['resa','avant','arrivee','chambre','sdb','nuit','pdj','fb','vie','equipes','depart','apres'];
+ const NCq=V4?list.filter(q=>q.t==='Q'&&A[q.id]==='non').sort((a,b)=>(a.prio||'P9').localeCompare(b.prio||'P9')||PSTG.indexOf(a.st)-PSTG.indexOf(b.st)):[];
+ const stLab=k=>{const s=STAGE(k);return s?s.title:k};
+ const prioL=q=>q.prio==='P0'?'P0 critique':q.prio||'';
+ const wowTxt=()=>[...new Set((V4?[...sc.bonus.map(q=>C[q.id]),...list.filter(q=>q.t==='T'&&q.opt&&/^Attention/.test(q.q)).map(q=>(A[q.id]||{}).txt)]:list.filter(q=>q.t==='H'&&q.free).map(q=>C[q.id])).map(t=>String(t||'').trim()).filter(Boolean))].join(' ');
+ if(V4){/* L'essentiel */
+  const o=objOf(r.hotel),pv=prevReport(r),d=pv&&pv.score!=null&&r.score!=null?r1(r.score-pv.score):null;
+  const s=base("L'essentiel",r.hotel+' · '+fm(r.from));
+  const ok=r.score!=null&&r.score>=o;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:X0,y:TOP,w:W,h:0.85,fill:{color:ok?P.ok:P.ko,transparency:45},line:{type:'none'},rectRadius:0.12});
+  T(s,[{text:(r.score==null?'Note incomplète':fmtN(r.score)+' / 100')+'   ',options:{fontSize:24,bold:true,color:P.g,fontFace:FT}},{text:r.score==null?'':(ok?'objectif de '+o+' % atteint':'sous l\'objectif de '+o+' %')+(d==null?'':' · '+(d>=0?'+':'−')+fmtN(Math.abs(d))+' pts par rapport à '+fm(pv.from)),options:{fontSize:15,color:P.g}}],{x:X0+0.3,y:TOP,w:W-0.6,h:0.85,valign:'middle'});
+  const y0=TOP+1.1,cw=(W-0.3)/2,ch=BOTTOM-y0;
+  const card=(x,title,col,lines,empty)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:y0,w:cw,h:ch,fill:{color:'FFFFFA'},line:{color:col,width:1.25},rectRadius:0.12});
+   s.addShape(pres.shapes.RECTANGLE,{x:x+0.25,y:y0+0.27,w:0.07,h:0.32,fill:{color:col},line:{type:'none'}});T(s,title,{x:x+0.45,y:y0+0.22,w:cw-0.7,h:0.42,fontSize:15,bold:true,color:P.g,fontFace:FT,valign:'middle'});
+   T(s,lines.length?lines:empty,{x:x+0.3,y:y0+0.8,w:cw-0.6,h:ch-1.0,fontSize:13,valign:'top',fit:'shrink',paraSpaceAfter:6})};
+  const bul=(t,b,col)=>({text:t,options:{bullet:{indent:14},breakLine:true,bold:!!b,color:col||P.ink}});
+  const neg=[...NCq.slice(0,8).map(q=>bul(LB(q)+(q.prio==='P0'?'  (P0)':''),q.prio==='P0',q.prio==='P0'?P.terra:P.ink)),...(NCq.length>8?[bul(`et ${NCq.length-8} autre${NCq.length-8>1?'s':''} point${NCq.length-8>1?'s':''} : voir la slide suivante`)]:[]),...((sc.refMiss||[]).length?[bul('Items PDJ manquants : '+sc.refMiss.map(q=>q.lab||clean(q.q)).join(', '))]:[])];
+  const fm3=famMap([r]);const best=FAMS.map(([l])=>[l,fm3[l]]).filter(([,v])=>v!=null&&v>=99.5).map(([l])=>l);
+  const pos=[...sc.bonus.map(q=>bul(LB(q)+'  (bonus)',true)),...(best.length?[bul('100 % de conformité : '+best.join(', '))]:[]),...(()=>{const w=wowTxt();return w?[{text:'« '+w+' »',options:{italic:true,color:P.g,breakLine:true}}]:[]})()];
+  card(X0,`À corriger${NCq.length?' : '+NCq.length+' point'+(NCq.length>1?'s':'')+' non conforme'+(NCq.length>1?'s':''):''}`,P.ko,neg,'Aucun point non conforme.');
+  card(X0+cw+0.3,'Ce qui a fonctionné',P.ok,pos,'Rien de particulier relevé par le client.')}
+ if(V4){/* Le parcours étape par étape */
+  const pct=(x,ks)=>{const L=x===r?list:stdsFor(x.format,x.channel,x.hotel,x);const v=L.filter(q=>ks.includes(q.st)&&q.t==='Q').map(q=>x.answers[q.id]).filter(a=>a==='oui'||a==='non');return v.length?v.filter(a=>a==='oui').length/v.length*100:null};
+  const rows=PSTG.filter(k=>list.some(q=>q.st===k&&(q.t==='Q'||q.t==='R'))).map(k=>{const rq=list.filter(q=>q.st===k&&q.t==='R').map(q=>(A[q.id]||{}).n).filter(Boolean);const y=H.map(x=>pct(x,[k])).filter(v=>v!=null);
+   return {l:stLab(k),v:pct(r,[k]),nc:NCq.filter(q=>q.st===k).length,f:rq.length?avg(rq):null,y:y.length?avg(y):null}}).filter(x=>x.v!=null||x.f!=null);
+  if(rows.length){const o=objOf(r.hotel);const s=base('Le parcours étape par étape','conformité aux standards et ressenti du client');
+   const hy=TOP,rh=Math.min(0.5,(BOTTOM-hy-0.45)/rows.length),c1=3.0,bw=3.0,cx=X0+c1,px=cx+bw+0.15,nx=px+1.0,fx=nx+1.8,yx=fx+2.05;
+   [['Étape',X0,c1],['Conformité',cx,bw+1.1],['Non conformes',nx,1.8],['Ressenti du client',fx,2.0],['Conformité 12 mois',yx,1.4]].forEach(([t,x,w])=>T(s,t.toUpperCase(),{x,y:hy,w,h:0.3,fontSize:B-1,bold:true,color:P.g}));
+   rows.forEach((x,i)=>{const y=hy+0.4+i*rh,mid=y+rh/2;if(i%2===0)s.addShape(pres.shapes.RECTANGLE,{x:X0-0.1,y,w:W+0.2,h:rh,fill:{color:P.ok,transparency:82},line:{type:'none'}});
+    T(s,x.l,{x:X0,y,w:c1-0.2,h:rh,fontSize:B+1,bold:true,color:P.g,valign:'middle',fit:'shrink'});
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:cx,y:mid-0.09,w:bw,h:0.18,fill:{color:'EFEFE6'},line:{type:'none'},rectRadius:0.06});
+    if(x.v!=null)s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:cx,y:mid-0.09,w:Math.max(0.06,bw*x.v/100),h:0.18,fill:{color:x.v>=o?P.ok:P.ko},line:{type:'none'},rectRadius:0.06});
+    T(s,x.v==null?'n/a':fmtN(Math.round(x.v))+' %',{x:px,y,w:0.85,h:rh,fontSize:B+1,bold:true,valign:'middle'});
+    T(s,x.nc?x.nc+' point'+(x.nc>1?'s':''):'Aucun',{x:nx,y,w:1.7,h:rh,fontSize:B+1,bold:!!x.nc,color:x.nc?P.terra:P.g,valign:'middle'});
+    if(x.f!=null){starRow(s,Math.round(x.f),fx,mid-0.1,0.2,P.g);T(s,x.f.toFixed(1).replace('.',','),{x:fx+1.25,y,w:0.6,h:rh,fontSize:B,valign:'middle'})}else T(s,'n/a',{x:fx,y,w:1.5,h:rh,fontSize:B,valign:'middle'});
+    T(s,x.y==null?'n/a':fmtN(Math.round(x.y))+' %',{x:yx,y,w:1.3,h:rh,fontSize:B+1,valign:'middle'})});
+   T(s,'Barre verte : objectif de '+o+' % atteint · rose : sous l\'objectif. Le détail question par question est en annexe.',{x:X0,y:7.02,w:W,h:0.26,fontSize:9,italic:true})}}
+ if(V4&&NCq.length){/* Points non conformes : uniquement eux, avec le commentaire du client et la récurrence */
+  const cw=[2.3,4.6,1.25,2.9,1.42];const head=['Étape','Point non conforme','Priorité','Commentaire du client','Déjà non conforme*'].map(t=>({text:t.toUpperCase(),options:{bold:true,fontSize:B-1,color:P.g}}));
+  const rows=NCq.map((q,i)=>{const [,n]=ytd(q);const z=q.prio==='P0'?{fill:{color:P.ko,transparency:55}}:ZB(i);return {cells:[{text:stLab(q.st),options:{fontSize:B,...z}},{text:clean(qText(q,r.hotel)),options:{fontSize:B,bold:true,...z}},{text:prioL(q),options:{fontSize:B,color:q.prio==='P0'?P.terra:P.ink,bold:q.prio==='P0',...z}},{text:tidyFr(C[q.id])||'',options:{fontSize:B,italic:true,...z}},{text:n||'',options:{fontSize:B,align:'center',...z}}]}});
+  flow((si,n)=>base('Points non conformes'+(n>1?` (${si+1}/${n})`:''),NCq.length+' point'+(NCq.length>1?'s':'')+' à corriger, du plus critique au moins critique'),head,rows,cw,{after:s=>T(s,"*Nombre d'audits des 12 derniers mois où ce point était déjà non conforme",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true})})}
  /* Avis client et espaces */
  if(V4)await avisEsp4();
- await divider('01','LES SCORES','bed');
- /* Top & flop sur 12 mois glissants : l'hôtel et le groupe sur la même slide */
- if(V4){const m0=ymAdd(r.from.slice(0,7),-11);const G=REPORTS.filter(x=>x.official===r.official&&isV4(x)&&(x.from||'').slice(0,7)>=m0&&(x.from||'')<=r.from);const HH=G.filter(x=>x.hotel===r.hotel);
-  const tf=rs=>{const st=qStats(rs);return {top:[...st].filter(x=>x.plus>0).sort((a,b)=>b.rate-a.rate||b.plus-a.plus).slice(0,5),flop:st.filter(x=>x.minus>0).sort((a,b)=>a.rate-b.rate||b.minus-a.minus).slice(0,5)}};
-  const a=tf(HH),g=tf(G);if(a.top.length||a.flop.length){const s=base('Points forts, points faibles',r.hotel+' et groupe sur 12 mois');const cw=(W-GAP)/2,rh=0.36,th=pptH(1,B)+0.06;
-   const tbl=(L,x,y0,lab,dry2)=>{if(!dry2)T(s,lab,{x,y:y0,w:cw,h:0.3,fontSize:B+1,bold:true,color:P.g});const rows=L.length?L.map((q,i)=>[{text:clean(qText(q.s,r.hotel)),options:{fontSize:B,...ZB(i)}},{text:q.plus+'/'+q.minus,options:{fontSize:B,align:'center',bold:true,...ZB(i)}}]):[[{text:'n/a',options:{fontSize:B}},{text:'',options:{}}]];
-    const rhs=[th,...rows.map(rw=>pptH(pptLines(rw[0].text,cw-1.1,B),B))];if(!dry2)s.addTable([[{text:'',options:{}},{text:'12 mois +/−',options:{bold:true,fontSize:B,align:'center',color:P.g}}],...rows],{x,y:y0+0.32,w:cw,colW:[cw-1.1,1.1],rowH:rhs,fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.02,0.08,0.02,0.08]});return 0.32+rhs.reduce((a,b)=>a+b,0)};
-   T(s,'POINTS FORTS',{x:X0,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.g,fontFace:FT});T(s,'POINTS FAIBLES',{x:X0+cw+GAP,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.terra,fontFace:FT});
-   const y1=TOP+0.4,y2=y1+Math.max(tbl(a.top,0,0,'',1),tbl(a.flop,0,0,'',1))+0.25;tbl(a.top,X0,y1,r.hotel.toUpperCase());tbl(a.flop,X0+cw+GAP,y1,r.hotel.toUpperCase());tbl(g.top,X0,y2,'GROUPE');tbl(g.flop,X0+cw+GAP,y2,'GROUPE')}}
- /* questions par section, sur deux colonnes ; le buffet est résumé en une ligne (produits présents / absents) */
- if(V4){/* une slide par moment noté (salle de bain + nuit et équipes + départ regroupés) ; avant / après séjour et avis : slides conciergerie et marque */
-  [['resa'],['arrivee'],['chambre'],['sdb','nuit'],['pdj'],['fb'],['vie'],['equipes','depart']].forEach(ks=>{const sts=ks.map(STAGE);const qs=list.filter(q=>ks.includes(q.st)&&(q.t==='Q'||q.t==='X'));
-   const TT={'sdb,nuit':'Salle de bain et nuit','equipes,depart':'Les équipes et le départ'};const brk=[];if(qs.length)qSlides((TT[ks.join()]||sts[0].title)+' · '+r.hotel,'',()=>{const rows=[];brk.length=0;ks.forEach((k,ki)=>{if(ki)brk.push(rows.length);const g=qs.filter(q=>q.st===k);if(!g.length)return;if(ks.length>1)rows.push(span(STAGE(k).title.toUpperCase()));g.forEach((q,i)=>rows.push(qRow(q,i,q.prio==='P0'?' · P0':q.t==='X'?' · bonus':q.perim!=='note'?' · hors note':'')))});return rows},ks.length>1?'QUESTIONS':sts[0].me.toUpperCase(),1,8,brk);
-   const st=sts[0];if(st.k==='pdj'){const bf=list.filter(q=>q.t==='B');if(bf.length){let g='';const mk=()=>{const rows=[];let k=0;bf.forEach(q=>{if(q.sub!==g){g=q.sub;rows.push(span(g.replace('Buffet : ','').toUpperCase()))}rows.push(qRow(q,k++))});return rows};const ab=sc.refMiss.length;qSlides('Le buffet · '+r.hotel,`${bf.length-ab} / ${bf.length} références présentes${sc.mBuf?' · malus −'+sc.mBuf+' pts':''}`,mk,'RÉFÉRENCES',1,8)}}})}
- else SECTIONS.forEach(sec=>{const qs=list.filter(q=>q.sec===sec&&PTS[q.t]);if(!qs.length)return;const nm=SECLAB[sec].replace(/^(Le |La |L')/,'');
-  const bf=qs.filter(q=>q.t==='B');const mk=()=>{const rows=qs.filter(q=>q.t!=='B').map((q,i)=>qRow(q,i));
-  if(bf.length){const ab=bf.filter(q=>A[q.id]==='non').map(q=>q.lab||clean(q.q));
-   rows.push(span(`BUFFET : ${bf.length-ab.length} / ${bf.length} PRODUITS PRÉSENTS`+(ab.length?` · ABSENTS : ${ab.join(', ').toUpperCase()}`:' · AUCUN PRODUIT MANQUANT'),ab.length?'FF9999':P.ok))}return rows};
-  /* petit-déjeuner : chaque produit du buffet sur sa propre ligne, jusqu'à 2 slides */
-  if(sec==='Petit-déjeuner'&&bf.length){qSlides('Questions petit-déjeuner '+r.hotel,'',()=>qs.map((q,i)=>qRow(q,i)),'ESSENTIELS PDJ',2);return}
-  qSlides('Questions '+nm.toLowerCase()+' '+r.hotel,'',mk,'ESSENTIELS '+nm.toUpperCase())});
- /* 4. Perception de la marque */
- await divider('02','LA MARQUE','mat');
- {const ms=list.filter(q=>V4?/^AVI\./.test(q.code||''):q.t==='M');if(ms.length){const pv=(x,q)=>{const v=x.answers[q.id];return v==='oui'?100:v==='non'?0:null};const n=H.length+1;const cw=Math.min(0.95,4.4/n);const lw=8.7-n*cw;
-  const head=[{text:'PERCEPTION DE LA MARQUE',options:{bold:true,fontSize:B}},...H.map(x=>hcell(mlab(x),B)),hcell('12 mois',B)];
-  const rows=ms.map(q=>({cells:[{text:LB(q),options:{fontSize:B}},...H.map(x=>cell(pv(x,q),B)),cell((v=>v.length?Math.round(avg(v)):null)(H.map(x=>pv(x,q)).filter(v=>v!=null)),B)]}));
-  const wow=(V4?[...sc.bonus.map(q=>C[q.id]),...list.filter(q=>q.t==='T'&&q.opt&&/^Attention/.test(q.q)).map(q=>(A[q.id]||{}).txt)]:list.filter(q=>q.t==='H'&&q.free).map(q=>C[q.id])).filter(Boolean).join(' ')||'n/a';
-  flow((si,n2)=>base('Marque'+(n2>1?` (${si+1}/${n2})`:''),'perception de l\'identité ALFRED'),head,rows,[lw,...Array(n).fill(cw)],{border:{type:'solid',pt:0.5,color:P.bd},after:s=>{
-   T(s,'MOMENT OU ATTENTION QUI A MARQUÉ LE CLIENT',{x:9.5,y:TOP,w:3.4,h:0.7,fontSize:B+1,bold:true,color:'1f1f1f',align:'center',valign:'middle'});box(s,wow,9.5,TOP+0.8,3.4,4.2,B+1)}})}}
+ if(V4){/* Ressentis : une seule slide, une carte par grand moment du séjour */
+  const G4=[['Réservation et arrivée',['resa','avant','arrivee']],['Chambre, salle de bain et nuit',['chambre','sdb','nuit']],['Petit-déjeuner et vie à l\'hôtel',['pdj','fb','vie']],['Équipes, départ et après',['equipes','depart','apres']]].map(([t,ks])=>[t,list.filter(q=>ks.includes(q.st)&&q.t==='R')]).filter(([,rq])=>rq.length);
+  if(G4.length){const s=base('Ressentis du client','notes de 1 à 5 données par le client');const n=G4.length,cg=0.25,cw=(W-(n-1)*cg)/n,ch=BOTTOM-TOP;
+   G4.forEach(([t,rq],i)=>{const x=X0+i*(cw+cg);const fv=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const f=fv.length?avg(fv):null;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:TOP,w:cw,h:ch,fill:{color:'FFFFFA'},line:{color:P.ok,width:0.75},rectRadius:0.12});
+    T(s,t.toUpperCase(),{x:x+0.2,y:TOP+0.15,w:cw-0.4,h:0.55,fontSize:B,bold:true,color:P.g,valign:'middle',fit:'shrink'});
+    if(f!=null){starRow(s,Math.round(f),x+0.2,TOP+0.87,0.24,P.g);T(s,f.toFixed(1).replace('.',',')+' / 5',{x:x+1.75,y:TOP+0.8,w:cw-1.9,h:0.4,fontSize:16,bold:true,color:P.g,valign:'middle'})}
+    const rows=rq.map(q=>{if(q.code==='MOD')q={...q,q:q.sub.replace(/ \?$/,'')+' : '+q.q};const v=(A[q.id]||{}).n;return [{text:LB(q),options:{fontSize:B-1}},{text:v?v+'/5':'n/a',options:{fontSize:B-1,bold:true,align:'right',color:v&&v<4?P.terra:P.g}}]});
+    s.addTable(rows,{x:x+0.1,y:TOP+1.45,w:cw-0.2,colW:[cw-0.85,0.65],rowH:rows.map(rw=>pptH(pptLines(rw[0].text,cw-0.95,B-1),B-1)+0.06),fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.03,0.08,0.03,0.08]})})}}
  /* ressenti : une slide par section, comme le Canva (tableau à gauche, retour global en étoiles à droite) */
- (V4?[['Réservation, avant le séjour et arrivée',['resa','avant','arrivee']],['Chambre, salle de bain et nuit',['chambre','sdb','nuit']],['Petit-déjeuner, restaurant et vie à l\'hôtel',['pdj','fb','vie']],['Équipes, départ et après le séjour',['equipes','depart','apres']]]:SECTIONS.filter(sec=>sec!=='Conformité').map(sec=>[sec,[sec]])).forEach(([sec,keys])=>{const rq=list.filter(q=>(V4?keys.includes(q.st):q.sec===sec)&&q.t==='R');if(!rq.length)return;const fv=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const f=V4?(fv.length?Math.round(avg(fv)*20):null):sc.secFeel[sec];
+ if(!V4)(V4?[['Réservation, avant le séjour et arrivée',['resa','avant','arrivee']],['Chambre, salle de bain et nuit',['chambre','sdb','nuit']],['Petit-déjeuner, restaurant et vie à l\'hôtel',['pdj','fb','vie']],['Équipes, départ et après le séjour',['equipes','depart','apres']]]:SECTIONS.filter(sec=>sec!=='Conformité').map(sec=>[sec,[sec]])).forEach(([sec,keys])=>{const rq=list.filter(q=>(V4?keys.includes(q.st):q.sec===sec)&&q.t==='R');if(!rq.length)return;const fv=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const f=V4?(fv.length?Math.round(avg(fv)*20):null):sc.secFeel[sec];
   const s=base(V4?'Ressentis du client':'Perception de la marque',V4?sec:SECLAB[sec].replace(/^Accueil/,"L'accueil"));
   const rows=rq.map((q,i)=>{const v=A[q.id];if(V4&&q.code==='MOD')q={...q,q:q.sub.replace(/ \?$/,'')+' : '+q.q};const y=H.map(x=>x.answers[q.id]).filter(a=>a&&a.n);const m=mark(v&&v.n?(v.n>=4?'oui':'non'):null);
    return [{text:LB(q)+(v&&v.n?` (${v.n}/5)`:''),options:{fontSize:B,...ZB(i)}},{...m,options:{...m.options,...ZB(i)}},{text:y.length?y.filter(a=>a.n>=4).length+'/'+y.length:'',options:{fontSize:B,align:'center',...ZB(i)}},{text:y.length?y.filter(a=>a.n<4).length+'/'+y.length:'',options:{fontSize:B,align:'center',...ZB(i)}}]});
@@ -1933,17 +1955,21 @@ async function buildPpt(r,B,dry){
   T(s,'RETOUR GLOBAL EXPÉRIENCE',{x:8.1,y:2.1,w:4.8,h:0.4,fontSize:B+3,bold:true});
   if(f!=null)starRow(s,Math.round(f/20),8.1,2.7,0.42);T(s,f!=null?(f/20).toFixed(1).replace('.',',')+' / 5':'Non noté',{x:8.1,y:3.25,w:4.8,h:0.45,fontSize:B+5,italic:true});
   const com=(V4?list.filter(q=>keys.includes(q.st)&&q.t==='T').map(q=>(A[q.id]||{}).txt):rq.map(q=>C[q.id])).filter(Boolean).join(' ');if(com)box(s,com,8.1,3.95,4.4,2.6,B+1);foot(s)});
- /* 5. Conciergerie : une slide, score de chaque étape dans l'intertitre */
- const cq=list.filter(q=>V4?/^(AVA|APS)\./.test(q.code||'')&&q.t==='Q':q.t==='H'&&!q.free);
- if(cq.length){await divider('03','LA CONCIERGERIE','desk');const subs=[...new Set(cq.map(q=>q.sub))];const nm=sb=>sb.replace(/^Conciergerie /,'').replace(/[()]/g,'');
-  const pc=(x,sb)=>{const v=cq.filter(q=>!sb||q.sub===sb).map(q=>x.answers[q.id]).filter(a=>a==='oui'||a==='non');return v.length?Math.round(v.filter(a=>a==='oui').length/v.length*100):null};
-  const mk=()=>{const rows=[];subs.forEach(sb=>{const v=pc(r,sb),y=ytdAvg(x=>pc(x,sb));rows.push(span(`${nm(sb).toUpperCase()}  ·  ${MOIS.toUpperCase()} ${v!=null?v+' %':'n/a'}  ·  12 MOIS ${y!=null?y+' %':'n/a'}`,v==null||v>=OBJ?P.ok:'FF9999'));cq.filter(q=>q.sub===sb).forEach((q,i)=>rows.push(qRow(q,i)))});return rows};
-  const g=pc(r);qSlides('Conciergerie',`score global ${g!=null?g+' %':'n/a'} · avant séjour, pré-arrivée, après séjour`,mk,'QUESTIONS CONCIERGERIE')}
- /* 6. Upselling et parcours digital sur la même slide */
- {const u=list.filter(q=>V4?q.th==='Commercial':q.t==='U'||q.up),d=list.filter(q=>V4?/^DIG\./.test(q.code||''):q.t==='D');const mk=()=>{const rows=[];
-  if(u.length){rows.push(span(`UPSELLING  ·  ${sc.upsell!=null?sc.upsell+' %':'n/a'}`));u.forEach((q,i)=>rows.push(qRow(q,i)))}
-  if(d.length){rows.push(span(`PARCOURS DIGITAL  ·  ${sc.digital!=null?sc.digital+' %':'n/a'}`));d.forEach((q,i)=>rows.push(qRow(q,i)))}return rows};
-  if(u.length||d.length)qSlides('Upselling et parcours digital','',mk,'QUESTIONS')}
+ /* 4. Perception de la marque */
+ {const ms=list.filter(q=>V4?/^AVI\./.test(q.code||''):q.t==='M');if(ms.length){const pv=(x,q)=>{const v=x.answers[q.id];return v==='oui'?100:v==='non'?0:null};const n=H.length+1;const cw=Math.min(0.95,4.4/n);const lw=8.7-n*cw;
+  const head=[{text:'PERCEPTION DE LA MARQUE',options:{bold:true,fontSize:B}},...H.map(x=>hcell(mlab(x),B)),hcell('12 mois',B)];
+  const rows=ms.map(q=>({cells:[{text:LB(q),options:{fontSize:B}},...H.map(x=>cell(pv(x,q),B)),cell((v=>v.length?Math.round(avg(v)):null)(H.map(x=>pv(x,q)).filter(v=>v!=null)),B)]}));
+  const wow=wowTxt()||'n/a';
+  flow((si,n2)=>base('Marque'+(n2>1?` (${si+1}/${n2})`:''),'perception de l\'identité ALFRED'),head,rows,[lw,...Array(n).fill(cw)],{border:{type:'solid',pt:0.5,color:P.bd},after:s=>{
+   T(s,'MOMENT OU ATTENTION QUI A MARQUÉ LE CLIENT',{x:9.5,y:TOP,w:3.4,h:0.7,fontSize:B+1,bold:true,color:'1f1f1f',align:'center',valign:'middle'});box(s,wow,9.5,TOP+0.8,3.4,4.2,B+1)}})}}
+ /* Top & flop sur 12 mois glissants : l'hôtel et le groupe sur la même slide */
+ if(V4){const m0=ymAdd(r.from.slice(0,7),-11);const G=REPORTS.filter(x=>x.official===r.official&&isV4(x)&&(x.from||'').slice(0,7)>=m0&&(x.from||'')<=r.from);const HH=G.filter(x=>x.hotel===r.hotel);
+  const tf=rs=>{const st=qStats(rs);return {top:[...st].filter(x=>x.plus>0).sort((a,b)=>b.rate-a.rate||b.plus-a.plus).slice(0,5),flop:st.filter(x=>x.minus>0).sort((a,b)=>a.rate-b.rate||b.minus-a.minus).slice(0,5)}};
+  const a=tf(HH),g=tf(G);if(a.top.length||a.flop.length){const s=base('Points forts, points faibles',r.hotel+' et groupe sur 12 mois');const cw=(W-GAP)/2,rh=0.36,th=pptH(1,B)+0.06;
+   const tbl=(L,x,y0,lab,dry2)=>{if(!dry2)T(s,lab,{x,y:y0,w:cw,h:0.3,fontSize:B+1,bold:true,color:P.g});const rows=L.length?L.map((q,i)=>[{text:clean(qText(q.s,r.hotel)),options:{fontSize:B,...ZB(i)}},{text:q.plus+'/'+q.minus,options:{fontSize:B,align:'center',bold:true,...ZB(i)}}]):[[{text:'n/a',options:{fontSize:B}},{text:'',options:{}}]];
+    const rhs=[th,...rows.map(rw=>pptH(pptLines(rw[0].text,cw-1.1,B),B))];if(!dry2)s.addTable([[{text:'',options:{}},{text:'12 mois +/−',options:{bold:true,fontSize:B,align:'center',color:P.g}}],...rows],{x,y:y0+0.32,w:cw,colW:[cw-1.1,1.1],rowH:rhs,fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.02,0.08,0.02,0.08]});return 0.32+rhs.reduce((a,b)=>a+b,0)};
+   T(s,'POINTS FORTS',{x:X0,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.g,fontFace:FT});T(s,'POINTS FAIBLES',{x:X0+cw+GAP,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.terra,fontFace:FT});
+   const y1=TOP+0.4,y2=y1+Math.max(tbl(a.top,0,0,'',1),tbl(a.flop,0,0,'',1))+0.25;tbl(a.top,X0,y1,r.hotel.toUpperCase());tbl(a.flop,X0+cw+GAP,y1,r.hotel.toUpperCase());tbl(g.top,X0,y2,'GROUPE');tbl(g.flop,X0+cw+GAP,y2,'GROUPE')}}
  /* 7. Avis client (ancien questionnaire) */
  if(!V4){const g=k=>{const q=list.find(x=>x.t==='A'&&x.k===k);return q?A[q.id]:null};const sv=k=>{const q=list.find(x=>x.t==='S'&&x.k===k);return q?A[q.id]:null};const sub=(g('sub')||{}).crit||{};
   const s=base('Avis client',"comme s'il était publié sur Booking");const tit=(g('title')||{}).txt,pos=(g('pos')||{}).txt||'n/a',neg=(g('neg')||{}).txt||'n/a';
@@ -1970,6 +1996,32 @@ async function buildPpt(r,B,dry){
     s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w:cw,h:ih,fill:{color:'FFFFFA'},line:{color:P.ok,width:0.5},rectRadius:0.08});
     if(!dry){const [w,h]=await imgSize(p.d);const k=Math.min((cw-0.12)/w,(ih-0.12)/h),dw=w*k,dh=h*k;s.addImage({data:p.d,x:x+(cw-dw)/2,y:y+(ih-dh)/2,w:dw,h:dh})}
     s.addText([{text:p.t,options:{bold:true,color:p.no?P.terra:P.g,breakLine:!!p.c}},...(p.c?[{text:'« '+p.c+' »',options:{italic:true,color:P.ink}}]:[])],{x,y:y+ih+0.05,w:cw,h:capH-0.05,fontSize:Math.max(8,B-2),fontFace:FF,align:'center',valign:'top',fit:'shrink',margin:0})}}}
+ /* ===== Annexe : le détail du questionnaire, question par question ===== */
+ {const s=pres.addSlide();nSlides++;s.background={color:P.g};T(s,'Annexe',{x:0.8,y:2.3,w:11.7,h:1.2,fontSize:54,bold:true,color:'FFFDF0',fontFace:FT});T(s,'Le détail du questionnaire, question par question',{x:0.8,y:3.55,w:11.7,h:0.6,fontSize:22,italic:true,color:'FFFDF0'});
+  T(s,"✓ conforme · X non conforme · N/A non applicable · Oui et Non 12 mois : nombre d'audits des 12 derniers mois avec cette réponse",{x:0.8,y:4.5,w:11.7,h:0.5,fontSize:13,color:'FFFDF0'})}
+ /* questions par section, sur deux colonnes ; le buffet est résumé en une ligne (produits présents / absents) */
+ if(V4){/* une slide par moment noté (salle de bain + nuit et équipes + départ regroupés) ; avant / après séjour et avis : slides conciergerie et marque */
+  [['resa'],['arrivee'],['chambre'],['sdb','nuit'],['pdj'],['fb'],['vie'],['equipes','depart']].forEach(ks=>{const sts=ks.map(STAGE);const qs=list.filter(q=>ks.includes(q.st)&&(q.t==='Q'||q.t==='X'));
+   const TT={'sdb,nuit':'Salle de bain et nuit','equipes,depart':'Les équipes et le départ'};const brk=[];if(qs.length)qSlides((TT[ks.join()]||sts[0].title)+' · '+r.hotel,'',()=>{const rows=[];brk.length=0;ks.forEach((k,ki)=>{if(ki)brk.push(rows.length);const g=qs.filter(q=>q.st===k);if(!g.length)return;if(ks.length>1)rows.push(span(STAGE(k).title.toUpperCase()));g.forEach((q,i)=>rows.push(qRow(q,i,q.prio==='P0'?' · P0':q.t==='X'?' · bonus':q.perim!=='note'?' · hors note':'')))});return rows},ks.length>1?'QUESTIONS':sts[0].me.toUpperCase(),1,8,brk);
+   const st=sts[0];if(st.k==='pdj'){const bf=list.filter(q=>q.t==='B');if(bf.length){let g='';const mk=()=>{const rows=[];let k=0;bf.forEach(q=>{if(q.sub!==g){g=q.sub;rows.push(span(g.replace('Buffet : ','').toUpperCase()))}rows.push(qRow(q,k++))});return rows};const ab=sc.refMiss.length;qSlides('Le buffet · '+r.hotel,`${bf.length-ab} / ${bf.length} références présentes${sc.mBuf?' · malus −'+sc.mBuf+' pts':''}`,mk,'RÉFÉRENCES',1,8)}}})}
+ else SECTIONS.forEach(sec=>{const qs=list.filter(q=>q.sec===sec&&PTS[q.t]);if(!qs.length)return;const nm=SECLAB[sec].replace(/^(Le |La |L')/,'');
+  const bf=qs.filter(q=>q.t==='B');const mk=()=>{const rows=qs.filter(q=>q.t!=='B').map((q,i)=>qRow(q,i));
+  if(bf.length){const ab=bf.filter(q=>A[q.id]==='non').map(q=>q.lab||clean(q.q));
+   rows.push(span(`BUFFET : ${bf.length-ab.length} / ${bf.length} PRODUITS PRÉSENTS`+(ab.length?` · ABSENTS : ${ab.join(', ').toUpperCase()}`:' · AUCUN PRODUIT MANQUANT'),ab.length?'FF9999':P.ok))}return rows};
+  /* petit-déjeuner : chaque produit du buffet sur sa propre ligne, jusqu'à 2 slides */
+  if(sec==='Petit-déjeuner'&&bf.length){qSlides('Questions petit-déjeuner '+r.hotel,'',()=>qs.map((q,i)=>qRow(q,i)),'ESSENTIELS PDJ',2);return}
+  qSlides('Questions '+nm.toLowerCase()+' '+r.hotel,'',mk,'ESSENTIELS '+nm.toUpperCase())});
+ /* 5. Conciergerie : une slide, score de chaque étape dans l'intertitre */
+ const cq=list.filter(q=>V4?/^(AVA|APS)\./.test(q.code||'')&&q.t==='Q':q.t==='H'&&!q.free);
+ if(cq.length){const subs=[...new Set(cq.map(q=>q.sub))];const nm=sb=>sb.replace(/^Conciergerie /,'').replace(/[()]/g,'');
+  const pc=(x,sb)=>{const v=cq.filter(q=>!sb||q.sub===sb).map(q=>x.answers[q.id]).filter(a=>a==='oui'||a==='non');return v.length?Math.round(v.filter(a=>a==='oui').length/v.length*100):null};
+  const mk=()=>{const rows=[];subs.forEach(sb=>{const v=pc(r,sb),y=ytdAvg(x=>pc(x,sb));rows.push(span(`${nm(sb).toUpperCase()}  ·  ${MOIS.toUpperCase()} ${v!=null?v+' %':'n/a'}  ·  12 MOIS ${y!=null?y+' %':'n/a'}`,v==null||v>=OBJ?P.ok:'FF9999'));cq.filter(q=>q.sub===sb).forEach((q,i)=>rows.push(qRow(q,i)))});return rows};
+  const g=pc(r);qSlides('Conciergerie',`score global ${g!=null?g+' %':'n/a'} · avant séjour, pré-arrivée, après séjour`,mk,'QUESTIONS CONCIERGERIE')}
+ /* 6. Upselling et parcours digital sur la même slide */
+ {const u=list.filter(q=>V4?q.th==='Commercial':q.t==='U'||q.up),d=list.filter(q=>V4?/^DIG\./.test(q.code||''):q.t==='D');const mk=()=>{const rows=[];
+  if(u.length){rows.push(span(`UPSELLING  ·  ${sc.upsell!=null?sc.upsell+' %':'n/a'}`));u.forEach((q,i)=>rows.push(qRow(q,i)))}
+  if(d.length){rows.push(span(`PARCOURS DIGITAL  ·  ${sc.digital!=null?sc.digital+' %':'n/a'}`));d.forEach((q,i)=>rows.push(qRow(q,i)))}return rows};
+  if(u.length||d.length)qSlides('Upselling et parcours digital','',mk,'QUESTIONS')}
  /* 9. Merci */
  {const s=pres.addSlide();nSlides++;s.background={color:P.g};await photo(s,'train',0,0,13.333,7.5);T(s,'merci !',{x:0.7,y:0.9,w:6,h:1.4,fontSize:66,italic:true,color:'FFFDF0',fontFace:'Georgia'})}
  if(dry)return nSlides;
