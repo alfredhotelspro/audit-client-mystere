@@ -1787,12 +1787,12 @@ async function buildPpt(r,B,dry){
  const pres=PDFMODE?pdfPres():new PptxGenJS();pres.layout='LAYOUT_WIDE';pres.title=fileBase(r);pres.theme={headFontFace:FT,bodyFontFace:FF};
  const MONTH=fm(r.from).toUpperCase();const PROF=`CLIENT MYSTÈRE PROFIL ${FORMATS[r.format].l.toUpperCase()}`;const MI=+r.from.slice(5,7)-1;const MOIS=MN[MI];const MSH=MS[MI].toUpperCase();
  const T=(s,text,o)=>s.addText(text,{fontFace:FF,color:P.ink,margin:0,...o});
- const X0=0.43,W=12.47,TOP=1.75,BOTTOM=6.95,GAP=0.3;let nSlides=0;
+ const X0=0.43,W=12.47,TOP=1.6,BOTTOM=6.95,GAP=0.3;let nSlides=0;
  const img=async(s,o)=>{if(!dry)s.addImage(o)};
  const base=(title,sub)=>{const s=pres.addSlide();nSlides++;s.background={color:P.bg};
   s.addShape(pres.shapes.LINE,{x:X0,y:0.3,w:W,h:0,line:{color:P.ink,width:0.75}});s.addShape(pres.shapes.LINE,{x:X0,y:0.58,w:W,h:0,line:{color:P.ink,width:0.75}});
   T(s,PROF,{x:X0,y:0.32,w:6,h:0.24,fontSize:9,bold:true,valign:'middle'});T(s,MONTH,{x:6.9,y:0.32,w:6,h:0.24,fontSize:9,bold:true,align:'right',valign:'middle'});
-  T(s,title,{x:X0,y:0.66,w:W,h:0.62,fontSize:32,bold:true,color:P.g,fontFace:FT,valign:'middle'});if(sub)T(s,sub,{x:X0,y:1.24,w:W,h:0.38,fontSize:18,italic:true,color:P.g,valign:'top'});return s};
+  T(s,title,{x:X0,y:0.66,w:W,h:0.62,fontSize:32,bold:true,color:P.g,fontFace:FT,valign:'middle'});return s};
  const photo=async(s,k,x,y,w,h)=>{if(dry)return true;const d=await deckImg(k);if(!d)return false;const [iw,ih]=await imgSize(d);s.addImage({data:d,x,y,w,h:w*ih/iw,sizing:{type:'cover',w,h}});return true};
  const divider=async(num,title,k)=>{const s=pres.addSlide();nSlides++;s.background={color:P.bg};await photo(s,k,0.2,0.2,12.93,7.1);
   T(s,title,{x:0.55,y:0.45,w:8,h:1.4,fontSize:36,bold:true,color:'FFFDF0',fontFace:FT,valign:'top'});T(s,num,{x:7.6,y:3.9,w:5.3,h:3.3,fontSize:200,bold:true,color:P.w,fontFace:FT,align:'right',valign:'bottom'})};
@@ -1860,12 +1860,12 @@ async function buildPpt(r,B,dry){
   s.addTable(items.map(([k,v],i)=>[{text:k,options:{fontSize:B}},{text:v,options:{fontSize:B,align:'right',bold:true,color:P.g}}]),{x:RX+0.15,y:TOP+1.1,w:RW-0.3,colW:[RW-1.5,1.2],rowH:items.map(()=>rh2),fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.02,0.1,0.02,0.1]});
   let ly=TOP;if(tit){T(s,'« '+tit+' »',{x:X0,y:ly,w:LW,h:0.5,fontSize:B+5,bold:true,color:P.g,fontFace:FT,valign:'middle',fit:'shrink'});ly+=0.62}
   const bh=TOP+topH-ly;
-  [['CE QUE LE CLIENT A AIMÉ',pos,P.ok],['CE QUE LE CLIENT A MOINS AIMÉ',neg,P.ko]].forEach(([l,t,c],i)=>{const x=X0+i*(bw+0.25);s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:ly,w:bw,h:bh,fill:{color:'FFFFFA'},line:{color:c,width:1.25},rectRadius:0.12});
+  [['CE QUE LE CLIENT A AIMÉ',pos,P.ok],['CE QUE LE CLIENT A MOINS AIMÉ',neg,P.ko]].forEach(([l,t,c],i)=>{const x=X0+i*(bw+0.25);s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:ly,w:bw,h:bh,fill:{color:P.bg},line:{color:c,width:1.25},rectRadius:0.12});
    s.addShape(pres.shapes.RECTANGLE,{x:x+0.22,y:ly+0.22,w:0.06,h:0.3,fill:{color:c},line:{type:'none'}});T(s,l,{x:x+0.38,y:ly+0.2,w:bw-0.55,h:0.34,fontSize:B,bold:true,color:P.g,valign:'middle'});
    T(s,t,{x:x+0.22,y:ly+0.65,w:bw-0.44,h:bh-0.85,fontSize:B+1,italic:true,valign:'top',fit:'shrink'})});
   if(!sps.length)return;const yE=TOP+topH+0.3,n=sps.length,cg=0.25,cw=(W-(n-1)*cg)/n,ch=BOTTOM-yE;
   for(const [i,sp] of sps.entries()){const rq=list.filter(q=>q.code==='MOD'&&q.spec===sp&&q.t==='R'),qt=list.find(q=>q.code==='MOD'&&q.spec===sp&&q.t==='T');const x=X0+i*(cw+cg);const vs=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const v=vs.length?Math.round(avg(vs)):null;
-   s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:yE,w:cw,h:ch,fill:{color:'FFFFFA'},line:{color:P.ok,width:0.75},rectRadius:0.12});
+   s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:yE,w:cw,h:ch,fill:{color:P.bg},line:{color:P.ok,width:0.75},rectRadius:0.12});
    const phq=rq.find(q=>(r.photos||{})[q.id]);const ph=phq?r.photos[phq.id]:null;const pd=!dry&&ph?await toData(ph.url||ph.data):null;const okp=pd&&/^data:image\/(jpeg|jpg|png|gif);base64,/.test(pd);
    const pa=okp?Math.min(cw*0.42,(ch-0.3)*1.5):0;const tx0=x+0.2,tw=cw-0.4-(pa?pa+0.2:0);
    T(s,eqName(r.hotel,sp).toUpperCase(),{x:tx0,y:yE+0.15,w:tw,h:0.32,fontSize:B+1,bold:true,color:P.g,fontFace:FT,valign:'middle',fit:'shrink'});
@@ -1889,10 +1889,10 @@ async function buildPpt(r,B,dry){
   /* conformité par bloc : barres */
   const by=TOP+(V4?fh+0.35:0);T(s,'CONFORMITÉ PAR BLOC',{x:gx,y:by,w:gw,h:0.32,fontSize:B+1,bold:true,color:P.g});
   const L=V4?BLOCKS.map(k=>[BLKLAB[k],sc.secPct[k]]):SECTIONS.map(k=>[SECLAB[k],sc.secPct[k]]);const rh=Math.min(0.55,(BOTTOM-0.35-by-0.45)/L.length);const lw=2.6,bw=gw-lw-1.0;
-  L.forEach(([l,v],i)=>{const y=by+0.45+i*rh;T(s,l,{x:gx,y,w:lw,h:rh*0.8,fontSize:B,valign:'middle',fit:'shrink'});s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:gx+lw,y:y+rh*0.22,w:bw,h:rh*0.36,fill:{color:'EFEFE6'},line:{type:'none'},rectRadius:0.08});
+  L.forEach(([l,v],i)=>{const y=by+0.45+i*rh;T(s,l,{x:gx,y,w:lw,h:rh*0.8,fontSize:B,valign:'middle',fit:'shrink'});s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:gx+lw,y:y+rh*0.22,w:bw,h:rh*0.36,fill:{color:P.zebra},line:{type:'none'},rectRadius:0.08});
    if(v!=null)s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:gx+lw,y:y+rh*0.22,w:Math.max(0.05,bw*v/100),h:rh*0.36,fill:{color:col(v)},line:{type:'none'},rectRadius:0.08});
    T(s,v==null?'n/a':fmtN(v)+' %',{x:gx+lw+bw+0.1,y,w:0.9,h:rh*0.8,fontSize:B,bold:true,valign:'middle'})});
-  T(s,'Vert : objectif atteint · Rose : sous l\'objectif',{x:X0,y:BOTTOM-0.2,w:8,h:0.26,fontSize:9,italic:true})}
+}
  /* ===== Lecture rapide : l'essentiel, le parcours, les points non conformes, les ressentis ===== */
  const PSTG=['resa','avant','arrivee','chambre','sdb','nuit','pdj','fb','vie','equipes','depart','apres'];
  const NCq=V4?list.filter(q=>q.t==='Q'&&A[q.id]==='non').sort((a,b)=>(a.prio||'P9').localeCompare(b.prio||'P9')||PSTG.indexOf(a.st)-PSTG.indexOf(b.st)):[];
@@ -1906,7 +1906,7 @@ async function buildPpt(r,B,dry){
   s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:X0,y:TOP,w:W,h:0.85,fill:{color:ok?P.okL:'FFD9D5'},line:{type:'none'},rectRadius:0.12});
   T(s,[{text:(r.score==null?'Note incomplète':fmtN(r.score)+' / 100')+'   ',options:{fontSize:24,bold:true,color:P.g,fontFace:FT}},{text:r.score==null?'':(ok?'objectif de '+o+' % atteint':'sous l\'objectif de '+o+' %')+(d==null?'':' · '+(d>=0?'+':'−')+fmtN(Math.abs(d))+' pts par rapport à '+fm(pv.from)),options:{fontSize:15,color:P.g}}],{x:X0+0.3,y:TOP,w:W-0.6,h:0.85,valign:'middle'});
   const y0=TOP+1.1,cw=(W-0.3)/2,ch=BOTTOM-y0;
-  const card=(x,title,col,lines,empty)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:y0,w:cw,h:ch,fill:{color:'FFFFFA'},line:{color:col,width:1.25},rectRadius:0.12});
+  const card=(x,title,col,lines,empty)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:y0,w:cw,h:ch,fill:{color:P.bg},line:{color:col,width:1.25},rectRadius:0.12});
    s.addShape(pres.shapes.RECTANGLE,{x:x+0.25,y:y0+0.27,w:0.07,h:0.32,fill:{color:col},line:{type:'none'}});T(s,title,{x:x+0.45,y:y0+0.22,w:cw-0.7,h:0.42,fontSize:15,bold:true,color:P.g,fontFace:FT,valign:'middle'});
    T(s,lines.length?lines:empty,{x:x+0.3,y:y0+0.8,w:cw-0.6,h:ch-1.0,fontSize:15,valign:'top',fit:'shrink',paraSpaceAfter:6})};
   const bul=(t,b,col)=>({text:t,options:{bullet:{indent:14},breakLine:true,bold:!!b,color:col||P.ink}});
@@ -1917,35 +1917,30 @@ async function buildPpt(r,B,dry){
   card(X0+cw+0.3,'Ce qui a fonctionné',P.ok,pos,'Rien de particulier relevé par le client.')}
  if(V4){/* Le parcours étape par étape */
   const pct=(x,ks)=>{const L=x===r?list:stdsFor(x.format,x.channel,x.hotel,x);const v=L.filter(q=>ks.includes(q.st)&&q.t==='Q').map(q=>x.answers[q.id]).filter(a=>a==='oui'||a==='non');return v.length?v.filter(a=>a==='oui').length/v.length*100:null};
-  const rows=PSTG.filter(k=>list.some(q=>q.st===k&&(q.t==='Q'||q.t==='R'))).map(k=>{const rq=list.filter(q=>q.st===k&&q.t==='R').map(q=>(A[q.id]||{}).n).filter(Boolean);const y=H.map(x=>pct(x,[k])).filter(v=>v!=null);
+  const rows=PSTG.filter(k=>list.some(q=>q.st===k&&q.t==='R')).map(k=>{const rq=list.filter(q=>q.st===k&&q.t==='R').map(q=>(A[q.id]||{}).n).filter(Boolean);const y=H.map(x=>pct(x,[k])).filter(v=>v!=null);
    return {l:stLab(k),v:pct(r,[k]),nc:NCq.filter(q=>q.st===k).length,f:rq.length?avg(rq):null,y:y.length?avg(y):null}}).filter(x=>x.v!=null||x.f!=null);
-  if(rows.length){const o=objOf(r.hotel);const s=base('Le parcours étape par étape','conformité aux standards et ressenti du client');
-   const hy=TOP,rh=Math.min(0.5,(BOTTOM-hy-0.45)/rows.length),c1=3.0,bw=3.0,cx=X0+c1,px=cx+bw+0.15,nx=px+1.0,fx=nx+1.8,yx=fx+2.05;
-   [['Étape',X0,c1],['Conformité',cx,bw+1.1],['Non conformes',nx,1.8],['Ressenti du client',fx,2.0],['Conformité 12 mois',yx,1.4]].forEach(([t,x,w])=>T(s,t.toUpperCase(),{x,y:hy,w,h:0.3,fontSize:B-1,bold:true,color:P.g}));
-   rows.forEach((x,i)=>{const y=hy+0.4+i*rh,mid=y+rh/2;if(i%2===0)s.addShape(pres.shapes.RECTANGLE,{x:X0-0.1,y,w:W+0.2,h:rh,fill:{color:P.ok,transparency:82},line:{type:'none'}});
-    T(s,x.l,{x:X0,y,w:c1-0.2,h:rh,fontSize:B+1,bold:true,color:P.g,valign:'middle',fit:'shrink'});
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:cx,y:mid-0.09,w:bw,h:0.18,fill:{color:'EFEFE6'},line:{type:'none'},rectRadius:0.06});
-    if(x.v!=null)s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:cx,y:mid-0.09,w:Math.max(0.06,bw*x.v/100),h:0.18,fill:{color:x.v>=o?P.ok:P.ko},line:{type:'none'},rectRadius:0.06});
-    T(s,x.v==null?'n/a':fmtN(Math.round(x.v))+' %',{x:px,y,w:0.85,h:rh,fontSize:B+1,bold:true,valign:'middle'});
-    T(s,x.nc?x.nc+' point'+(x.nc>1?'s':''):'Aucun',{x:nx,y,w:1.7,h:rh,fontSize:B+1,bold:!!x.nc,color:x.nc?P.terra:P.g,valign:'middle'});
-    if(x.f!=null){starRow(s,Math.round(x.f),fx,mid-0.1,0.2,P.g);T(s,x.f.toFixed(1).replace('.',','),{x:fx+1.25,y,w:0.6,h:rh,fontSize:B,valign:'middle'})}else T(s,'n/a',{x:fx,y,w:1.5,h:rh,fontSize:B,valign:'middle'});
-    T(s,x.y==null?'n/a':fmtN(Math.round(x.y))+' %',{x:yx,y,w:1.3,h:rh,fontSize:B+1,valign:'middle'})});
-   T(s,'Barre verte : objectif de '+o+' % atteint · rose : sous l\'objectif. Le détail question par question est en annexe.',{x:X0,y:7.02,w:W,h:0.26,fontSize:9,italic:true})}}
+  if(rows.length){const o=objOf(r.hotel);const s=base('Le parcours étape par étape','');
+   const hy=TOP,rh=Math.min(0.5,(BOTTOM-hy-0.45)/rows.length),c1=5.2,fx=X0+c1,yx=fx+3.6;
+   [['Étape',X0,c1],['Ressenti du client',fx,3.2],['Conformité 12 mois',yx,2.4]].forEach(([t,x,w])=>T(s,t.toUpperCase(),{x,y:hy,w,h:0.3,fontSize:B,bold:true,color:P.g,valign:'middle'}));
+   rows.forEach((x,i)=>{const y=hy+0.4+i*rh,mid=y+rh/2;if(i%2===0)s.addShape(pres.shapes.RECTANGLE,{x:X0,y,w:W,h:rh,fill:{color:P.zebra},line:{type:'none'}});
+    T(s,x.l,{x:X0+0.15,y,w:c1-0.3,h:rh,fontSize:B+2,bold:true,color:P.g,valign:'middle',fit:'shrink'});
+    if(x.f!=null){starRow(s,Math.round(x.f),fx,mid-0.12,0.24,P.g);T(s,x.f.toFixed(1).replace('.',',')+' / 5',{x:fx+1.55,y,w:1.2,h:rh,fontSize:B+1,valign:'middle'})}else T(s,'n/a',{x:fx,y,w:1.5,h:rh,fontSize:B+1,valign:'middle'});
+    T(s,x.y==null?'n/a':fmtN(Math.round(x.y))+' %',{x:yx,y,w:2.4,h:rh,fontSize:B+2,bold:true,color:x.y!=null&&x.y<o?P.terra:P.g,valign:'middle'})})}}
  if(V4&&NCq.length){/* Points non conformes : uniquement eux, avec le commentaire du client et la récurrence */
-  const cw=[2.3,4.6,1.25,2.9,1.42];const head=['Étape','Point non conforme','Priorité','Commentaire du client','Déjà non conforme*'].map(t=>({text:t.toUpperCase(),options:{bold:true,fontSize:B-1,color:P.g}}));
-  const rows=NCq.map((q,i)=>{const [,n]=ytd(q);const z=q.prio==='P0'?{fill:{color:'FFD9D5'}}:ZB(i);return {cells:[{text:stLab(q.st),options:{fontSize:B,...z}},{text:clean(qText(q,r.hotel)),options:{fontSize:B,bold:true,...z}},{text:prioL(q),options:{fontSize:B,color:q.prio==='P0'?P.terra:P.ink,bold:q.prio==='P0',...z}},{text:tidyFr(C[q.id])||'',options:{fontSize:B,italic:true,...z}},{text:n||'',options:{fontSize:B,align:'center',...z}}]}});
+  const cw=[5.6,1.45,3.9,1.52];const head=['Point non conforme','Priorité','Commentaire du client','Déjà non conforme*'].map(t=>({text:t.toUpperCase(),options:{bold:true,fontSize:B-1,color:P.g}}));
+  const rows=NCq.map((q,i)=>{const [,n]=ytd(q);const z=q.prio==='P0'?{fill:{color:'FFD9D5'}}:ZB(i);return {cells:[{text:clean(qText(q,r.hotel)),options:{fontSize:B,bold:true,...z}},{text:prioL(q),options:{fontSize:B,color:q.prio==='P0'?P.terra:P.ink,bold:q.prio==='P0',...z}},{text:tidyFr(C[q.id])||'',options:{fontSize:B,italic:true,...z}},{text:n||'',options:{fontSize:B,align:'center',...z}}]}});
   flow((si,n)=>base('Points non conformes'+(n>1?` (${si+1}/${n})`:''),NCq.length+' point'+(NCq.length>1?'s':'')+' à corriger, du plus critique au moins critique'),head,rows,cw,{after:s=>T(s,"*Nombre d'audits des 12 derniers mois où ce point était déjà non conforme",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true})})}
  /* Avis client et espaces */
  if(V4)await avisEsp4();
  if(V4){/* Ressentis : une seule slide, une carte par grand moment du séjour */
   const G4=[['Réservation et arrivée',['resa','avant','arrivee']],['Chambre, salle de bain et nuit',['chambre','sdb','nuit']],['Petit-déjeuner et vie à l\'hôtel',['pdj','fb','vie']],['Équipes, départ et après',['equipes','depart','apres']]].map(([t,ks])=>[t,list.filter(q=>ks.includes(q.st)&&q.t==='R')]).filter(([,rq])=>rq.length);
-  if(G4.length){const s=base('Ressentis du client','notes de 1 à 5 données par le client');const n=G4.length,cg=0.25,cw=(W-(n-1)*cg)/n,ch=BOTTOM-TOP;
+  if(G4.length){const s=base('Ressentis du client','notes de 1 à 5 données par le client');const n=G4.length,cg=0.25,cw=(W-(n-1)*cg)/n;const ch=Math.min(BOTTOM-TOP,Math.max(2.4,...G4.map(([,rq])=>1.75+rq.filter(q=>{const v=(A[q.id]||{}).n;return v&&v<4}).reduce((h,q)=>h+pptH(pptLines(LB(q),cw-0.95,B),B)+0.08,0))));
    G4.forEach(([t,rq],i)=>{const x=X0+i*(cw+cg);const fv=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const f=fv.length?avg(fv):null;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:TOP,w:cw,h:ch,fill:{color:'FFFFFA'},line:{color:P.ok,width:0.75},rectRadius:0.12});
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:TOP,w:cw,h:ch,fill:{color:P.bg},line:{color:P.ok,width:0.75},rectRadius:0.12});
     T(s,t.toUpperCase(),{x:x+0.2,y:TOP+0.15,w:cw-0.4,h:0.55,fontSize:B,bold:true,color:P.g,valign:'middle',fit:'shrink'});
     if(f!=null){starRow(s,Math.round(f),x+0.2,TOP+0.87,0.24,P.g);T(s,f.toFixed(1).replace('.',',')+' / 5',{x:x+1.75,y:TOP+0.8,w:cw-1.9,h:0.4,fontSize:16,bold:true,color:P.g,valign:'middle'})}
-    const rows=rq.map(q=>{if(q.code==='MOD')q={...q,q:q.sub.replace(/ \?$/,'')+' : '+q.q};const v=(A[q.id]||{}).n;return [{text:LB(q),options:{fontSize:B-1}},{text:v?v+'/5':'n/a',options:{fontSize:B-1,bold:true,align:'right',color:v&&v<4?P.terra:P.g}}]});
-    s.addTable(rows,{x:x+0.1,y:TOP+1.45,w:cw-0.2,colW:[cw-0.85,0.65],rowH:rows.map(rw=>pptH(pptLines(rw[0].text,cw-0.95,B-1),B-1)+0.06),fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.03,0.08,0.03,0.08]})})}}
+    const low=rq.filter(q=>{const v=(A[q.id]||{}).n;return v&&v<4});const rows=low.map(q=>{if(q.code==='MOD')q={...q,q:q.sub.replace(/ \?$/,'')+' : '+q.q};const v=(A[q.id]||{}).n;return [{text:LB(q),options:{fontSize:B}},{text:v+'/5',options:{fontSize:B,bold:true,align:'right',color:P.terra}}]});if(!rows.length)T(s,'Toutes les notes à 4 ou 5 sur 5',{x:x+0.2,y:TOP+1.45,w:cw-0.4,h:0.6,fontSize:B,italic:true,color:P.g,valign:'top'});
+    if(rows.length)s.addTable(rows,{x:x+0.1,y:TOP+1.45,w:cw-0.2,colW:[cw-0.85,0.65],rowH:rows.map(rw=>pptH(pptLines(rw[0].text,cw-0.95,B),B)+0.08),fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.03,0.08,0.03,0.08]})})}}
  /* ressenti : une slide par section, comme le Canva (tableau à gauche, retour global en étoiles à droite) */
  if(!V4)(V4?[['Réservation, avant le séjour et arrivée',['resa','avant','arrivee']],['Chambre, salle de bain et nuit',['chambre','sdb','nuit']],['Petit-déjeuner, restaurant et vie à l\'hôtel',['pdj','fb','vie']],['Équipes, départ et après le séjour',['equipes','depart','apres']]]:SECTIONS.filter(sec=>sec!=='Conformité').map(sec=>[sec,[sec]])).forEach(([sec,keys])=>{const rq=list.filter(q=>(V4?keys.includes(q.st):q.sec===sec)&&q.t==='R');if(!rq.length)return;const fv=rq.map(q=>(A[q.id]||{}).n).filter(Boolean);const f=V4?(fv.length?Math.round(avg(fv)*20):null):sc.secFeel[sec];
   const s=base(V4?'Ressentis du client':'Perception de la marque',V4?sec:SECLAB[sec].replace(/^Accueil/,"L'accueil"));
@@ -1971,7 +1966,7 @@ async function buildPpt(r,B,dry){
    const tbl=(L,x,y0,lab,dry2)=>{if(!dry2)T(s,lab,{x,y:y0,w:cw,h:0.3,fontSize:B+1,bold:true,color:P.g});const rows=L.length?L.map((q,i)=>[{text:clean(qText(q.s,r.hotel)),options:{fontSize:B,...ZB(i)}},{text:q.plus+'/'+q.minus,options:{fontSize:B,align:'center',bold:true,...ZB(i)}}]):[[{text:'n/a',options:{fontSize:B}},{text:'',options:{}}]];
     const rhs=[th,...rows.map(rw=>pptH(pptLines(rw[0].text,cw-1.1,B),B))];if(!dry2)s.addTable([[{text:'',options:{}},{text:'12 mois +/−',options:{bold:true,fontSize:B,align:'center',color:P.g}}],...rows],{x,y:y0+0.32,w:cw,colW:[cw-1.1,1.1],rowH:rhs,fontFace:FF,color:P.ink,border:{type:'none'},valign:'middle',margin:[0.02,0.08,0.02,0.08]});return 0.32+rhs.reduce((a,b)=>a+b,0)};
    T(s,'POINTS FORTS',{x:X0,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.g,fontFace:FT});T(s,'POINTS FAIBLES',{x:X0+cw+GAP,y:TOP-0.05,w:cw,h:0.35,fontSize:B+5,bold:true,color:P.terra,fontFace:FT});
-   const y1=TOP+0.4,y2=y1+Math.max(tbl(a.top,0,0,'',1),tbl(a.flop,0,0,'',1))+0.25;tbl(a.top,X0,y1,r.hotel.toUpperCase());tbl(a.flop,X0+cw+GAP,y1,r.hotel.toUpperCase());tbl(g.top,X0,y2,'GROUPE');tbl(g.flop,X0+cw+GAP,y2,'GROUPE')}}
+   const y1=TOP+0.4;tbl(a.top,X0,y1,'');tbl(a.flop,X0+cw+GAP,y1,'')}}
  /* 7. Avis client (ancien questionnaire) */
  if(!V4){const g=k=>{const q=list.find(x=>x.t==='A'&&x.k===k);return q?A[q.id]:null};const sv=k=>{const q=list.find(x=>x.t==='S'&&x.k===k);return q?A[q.id]:null};const sub=(g('sub')||{}).crit||{};
   const s=base('Avis client',"comme s'il était publié sur Booking");const tit=(g('title')||{}).txt,pos=(g('pos')||{}).txt||'n/a',neg=(g('neg')||{}).txt||'n/a';
@@ -1995,12 +1990,11 @@ async function buildPpt(r,B,dry){
  if(imgs.length){const room=Math.max(1,PPT_MAX-nSlides-1);const per=imgs.length<=room*8?8:15;const nc=per===8?4:5,nr=per===8?2:3;const cg=0.25,rg=0.2,cw=(W-(nc-1)*cg)/nc,chh=(BOTTOM-TOP-(nr-1)*rg)/nr,capH=per===8?0.62:0.5,ih=chh-capH;
   /* toutes les cases ont la même taille ; chaque photo y est entière (jamais recadrée), centrée sur un fond clair */
   for(let i=0;i<imgs.length;i+=per){const s=base('Photos du séjour','photos prises par le client');for(const [j,p] of imgs.slice(i,i+per).entries()){const x=X0+(j%nc)*(cw+cg),y=TOP+Math.floor(j/nc)*(chh+rg);
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w:cw,h:ih,fill:{color:'FFFFFA'},line:{color:P.ok,width:0.5},rectRadius:0.08});
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w:cw,h:ih,fill:{color:P.bg},line:{color:P.ok,width:0.5},rectRadius:0.08});
     if(!dry){const [w,h]=await imgSize(p.d);const k=Math.min((cw-0.12)/w,(ih-0.12)/h),dw=w*k,dh=h*k;s.addImage({data:p.d,x:x+(cw-dw)/2,y:y+(ih-dh)/2,w:dw,h:dh})}
     s.addText([{text:p.t,options:{bold:true,color:p.no?P.terra:P.g,breakLine:!!p.c}},...(p.c?[{text:'« '+p.c+' »',options:{italic:true,color:P.ink}}]:[])],{x,y:y+ih+0.05,w:cw,h:capH-0.05,fontSize:Math.max(8,B-2),fontFace:FF,align:'center',valign:'top',fit:'shrink',margin:0})}}}
  /* ===== Annexe : le détail du questionnaire, question par question ===== */
- {const s=pres.addSlide();nSlides++;s.background={color:P.g};T(s,'Annexe',{x:0.8,y:2.3,w:11.7,h:1.2,fontSize:54,bold:true,color:'FFFDF0',fontFace:FT});T(s,'Le détail du questionnaire, question par question',{x:0.8,y:3.55,w:11.7,h:0.6,fontSize:22,italic:true,color:'FFFDF0'});
-  T(s,"✓ conforme · X non conforme · N/A non applicable · Oui et Non 12 mois : nombre d'audits des 12 derniers mois avec cette réponse",{x:0.8,y:4.5,w:11.7,h:0.5,fontSize:13,color:'FFFDF0'})}
+ await divider('','ANNEXE','bed');
  /* questions par section, sur deux colonnes ; le buffet est résumé en une ligne (produits présents / absents) */
  if(V4){/* une slide par moment noté (salle de bain + nuit et équipes + départ regroupés) ; avant / après séjour et avis : slides conciergerie et marque */
   [['resa'],['arrivee'],['chambre'],['sdb','nuit'],['pdj'],['fb'],['vie'],['equipes','depart']].forEach(ks=>{const sts=ks.map(STAGE);const qs=list.filter(q=>ks.includes(q.st)&&(q.t==='Q'||q.t==='X'));
@@ -2017,7 +2011,7 @@ async function buildPpt(r,B,dry){
  const cq=list.filter(q=>V4?/^(AVA|APS)\./.test(q.code||'')&&q.t==='Q':q.t==='H'&&!q.free);
  if(cq.length){const subs=[...new Set(cq.map(q=>q.sub))];const nm=sb=>sb.replace(/^Conciergerie /,'').replace(/[()]/g,'');
   const pc=(x,sb)=>{const v=cq.filter(q=>!sb||q.sub===sb).map(q=>x.answers[q.id]).filter(a=>a==='oui'||a==='non');return v.length?Math.round(v.filter(a=>a==='oui').length/v.length*100):null};
-  const mk=()=>{const rows=[];subs.forEach(sb=>{const v=pc(r,sb),y=ytdAvg(x=>pc(x,sb));rows.push(span(`${nm(sb).toUpperCase()}  ·  ${MOIS.toUpperCase()} ${v!=null?v+' %':'n/a'}  ·  12 MOIS ${y!=null?y+' %':'n/a'}`,v==null||v>=OBJ?P.ok:'FF9999'));cq.filter(q=>q.sub===sb).forEach((q,i)=>rows.push(qRow(q,i)))});return rows};
+  const mk=()=>{const rows=[];subs.forEach(sb=>{const v=pc(r,sb),y=ytdAvg(x=>pc(x,sb));rows.push(span(`${nm(sb).toUpperCase()}  ·  ${MOIS.toUpperCase()} ${v!=null?v+' %':'n/a'}  ·  12 MOIS ${y!=null?y+' %':'n/a'}`,v==null||v>=OBJ?P.okL:'FFD9D5'));cq.filter(q=>q.sub===sb).forEach((q,i)=>rows.push(qRow(q,i)))});return rows};
   const g=pc(r);qSlides('Conciergerie',`score global ${g!=null?g+' %':'n/a'} · avant séjour, pré-arrivée, après séjour`,mk,'QUESTIONS CONCIERGERIE')}
  /* 6. Upselling et parcours digital sur la même slide */
  {const u=list.filter(q=>V4?q.th==='Commercial':q.t==='U'||q.up),d=list.filter(q=>V4?/^DIG\./.test(q.code||''):q.t==='D');const mk=()=>{const rows=[];
