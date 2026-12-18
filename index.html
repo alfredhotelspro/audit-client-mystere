@@ -1801,25 +1801,25 @@ async function buildPpt(r,B,dry){
  const clean=t=>String(t||'').replace(/ \(note sur 5\)/,'');const LB=q=>q.code?(q.lab||clean(qText(q,r.hotel)).replace(/ \?$/,'')):(q.lab||clean(qText(q,r.hotel))).toUpperCase();
  /* étoiles dessinées (formes) : s'affichent quelle que soit la police */
  const starRow=(s,n,x,y,sz,col)=>{if(n==null)return;for(let i=0;i<5;i++)s.addShape(pres.shapes.STAR_5_POINT,{x:x+i*sz*1.18,y,w:sz,h:sz,fill:{color:i<n?(col||P.g):P.bg},line:{color:col||P.g,width:1}})};
- const foot=s=>T(s,"Oui et Non 12 mois : nombre d'audits des 12 derniers mois où la réponse a été oui ou non",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true});
+ const foot=s=>T(s,"Oui et Non 12 M : nombre d'audits des 12 derniers mois où la réponse a été oui ou non",{x:X0,y:7.02,w:10,h:0.26,fontSize:9,italic:true});
  const ZB=i=>i%2===0?{fill:{color:P.zebra}}:{};
  /* Tableau en flux : les lignes remplissent une ou deux colonnes par slide, chaque case a la hauteur de son texte */
  const flow=(mkSlide,head,rows,colW,o={})=>{const ncol=o.ncol||1,top=o.top||TOP,avail=(o.bottom||BOTTOM)-top,tw=colW.reduce((a,b)=>a+b,0);const hh=pptH(1,B)+0.04;
-  const hs=rows.map(rw=>Math.max(0.3,rw.span?pptH(pptLines(rw.cells[0].text,tw,B),B)+0.04:Math.max(...rw.cells.map((c,i)=>pptH(pptLines(c.text,colW[i],(c.options&&c.options.fontSize)||B),(c.options&&c.options.fontSize)||B)))+0.06));
+  const hs=rows.map(rw=>Math.max(0.25,rw.span?pptH(pptLines(rw.cells[0].text,tw,B),B)+0.04:Math.max(...rw.cells.map((c,i)=>pptH(pptLines(c.text,colW[i],(c.options&&c.options.fontSize)||B),(c.options&&c.options.fontSize)||B)))+0.06));
   const split=lim=>{const pg=[];let cur=[],h=hh;rows.forEach((rw,i)=>{const keep=rw.span&&i+1<rows.length?hs[i+1]:0;/* un intertitre reste avec sa première ligne */if(cur.length&&(h+hs[i]+keep>lim||(o.brk&&o.brk.includes(i)))){pg.push(cur);cur=[];h=hh}cur.push(i);h+=hs[i]});if(cur.length)pg.push(cur);return pg};
   let cols=split(avail);const nsl=Math.ceil(cols.length/ncol);if(o.count)return nsl;const tot=hs.reduce((a,b)=>a+b,0);
   for(let lim=hh+tot/(nsl*ncol);lim<=avail;lim+=0.08){const c2=split(lim);if(Math.ceil(c2.length/ncol)===nsl){cols=c2;break}}
   for(let si=0;si<nsl;si++){const s=mkSlide(si,nsl);cols.slice(si*ncol,si*ncol+ncol).forEach((pg,ci)=>{
     s.addTable([head,...pg.map(i=>rows[i].cells)],{x:(o.x||X0)+ci*(tw+GAP),y:top,w:tw,colW,rowH:[hh,...pg.map(i=>hs[i])],fontFace:FF,fontSize:B,color:P.ink,border:o.border||{type:'none'},valign:'middle',margin:[0.03,0.08,0.03,0.08]})});if(o.after)o.after(s)}return nsl};
  const CW2=(W-GAP)/2;const QC2=[CW2-2.55,0.95,0.8,0.8];
- const qHead=lab=>[{text:lab,options:{bold:true,fontSize:B}},{text:MOIS.toUpperCase(),options:{bold:true,fontSize:B-1,align:'center',color:P.g}},{text:'OUI 12 MOIS',options:{bold:true,fontSize:B-1,align:'center',color:P.g}},{text:'NON 12 MOIS',options:{bold:true,fontSize:B-1,align:'center'}}];
+ const qHead=lab=>[{text:lab,options:{bold:true,fontSize:B}},{text:MSH,options:{bold:true,fontSize:B-1,align:'center',color:P.g}},{text:'OUI 12 M',options:{bold:true,fontSize:B-1,align:'center',color:P.g}},{text:'NON 12 M',options:{bold:true,fontSize:B-1,align:'center',color:P.g}}];
  const qRow=(q,i,extra)=>{const [p,n]=ytd(q);const m=mark(A[q.id]);return {cells:[{text:LB(q)+(extra||''),options:{fontSize:B,...ZB(i)}},{...m,options:{...m.options,...ZB(i)}},{text:p,options:{fontSize:B,align:'center',...ZB(i)}},{text:n,options:{fontSize:B,align:'center',...ZB(i)}}]}};
  const span=(t,fill)=>({span:true,cells:[{text:t,options:{bold:true,fontSize:B,color:P.g,colspan:4,fill:{color:fill||P.okL}}}]});
  /* une slide par catégorie : la taille du texte baisse (jusqu'à 7 pt) pour tout faire tenir */
- const CW3=(W-2*GAP)/3;const QC3=[CW3-1.85,0.6,0.62,0.63];
+ const CW3=(W-2*GAP)/3;const QC3=[CW3-1.85,0.6,0.62,0.63];const CW4=(W-3*GAP)/4;const QC4=[CW4-1.5,0.5,0.5,0.5];
  const qSlides=(title,sub,mk,head,maxS=1,minF=9,brk)=>{const B0=B;let L=null;
   /* 2 colonnes, puis 3 colonnes, texte jusqu'à 9 pt ; sinon (très rare) 2 colonnes sur plusieurs slides */
-  for(const tgt of [...new Set([1,maxS])]){for(const [cw,nc] of [[QC2,2]]){for(B=B0;B>=minF;B--){if(flow(null,qHead(head),mk(),cw,{ncol:nc,count:true,brk})<=tgt){L=[cw,nc];break}}if(L)break}if(L)break}
+  for(const tgt of [...new Set([1,maxS])]){for(const [cw,nc] of [[QC2,2],[QC3,3],[QC4,4]]){for(B=B0;B>=minF;B--){if(flow(null,qHead(head),mk(),cw,{ncol:nc,count:true,brk})<=tgt){L=[cw,nc];break}}if(L)break}if(L)break}
   if(!L){B=minF;L=minF<9?[QC3,3]:[QC2,2]}
   const n=flow((si,n)=>base(title+(n>1?` (${si+1}/${n})`:''),sub),qHead(head),mk(),L[0],{ncol:L[1],after:foot,brk});B=B0;return n};
  const mlab=x=>{const m=+x.from.slice(5,7)-1;return MS[m].charAt(0).toUpperCase()+MS[m].slice(1)};
@@ -1912,7 +1912,7 @@ async function buildPpt(r,B,dry){
   const bul=(t,b,col)=>({text:t,options:{bullet:{indent:14},breakLine:true,bold:!!b,color:col||P.ink}});
   const neg=[...NCq.slice(0,8).map(q=>bul(LB(q)+(q.prio==='P0'?'  (P0)':''),q.prio==='P0',q.prio==='P0'?P.terra:P.ink)),...(NCq.length>8?[bul(`et ${NCq.length-8} autre${NCq.length-8>1?'s':''} point${NCq.length-8>1?'s':''} : voir la slide suivante`)]:[]),...((sc.refMiss||[]).length?[bul('Items PDJ manquants : '+sc.refMiss.map(q=>q.lab||clean(q.q)).join(', '))]:[])];
   const fm3=famMap([r]);const best=FAMS.map(([l])=>[l,fm3[l]]).filter(([,v])=>v!=null&&v>=99.5).map(([l])=>l);
-  const pos=[...sc.bonus.map(q=>bul(LB(q)+'  (bonus)',true)),...(best.length?[bul('100 % de conformité : '+best.join(', '))]:[]),...(()=>{const w=wowTxt();return w?[{text:'« '+w+' »',options:{italic:true,color:P.g,breakLine:true}}]:[]})()];
+  const pos=[...sc.bonus.map(q=>bul(LB(q)+'  (bonus)',true)),...(best.length?[bul('100 % de conformité : '+best.join(', '))]:[]),];
   card(X0,`À corriger${NCq.length?' : '+NCq.length+' point'+(NCq.length>1?'s':'')+' non conforme'+(NCq.length>1?'s':''):''}`,P.ko,neg,'Aucun point non conforme.');
   card(X0+cw+0.3,'Ce qui a fonctionné',P.ok,pos,'Rien de particulier relevé par le client.')}
  if(V4){/* Le parcours étape par étape */
@@ -1998,8 +1998,8 @@ async function buildPpt(r,B,dry){
  /* questions par section, sur deux colonnes ; le buffet est résumé en une ligne (produits présents / absents) */
  if(V4){/* une slide par moment noté (salle de bain + nuit et équipes + départ regroupés) ; avant / après séjour et avis : slides conciergerie et marque */
   [['resa'],['arrivee'],['chambre'],['sdb','nuit'],['pdj'],['fb'],['vie'],['equipes','depart']].forEach(ks=>{const sts=ks.map(STAGE);const qs=list.filter(q=>ks.includes(q.st)&&(q.t==='Q'||q.t==='X'));
-   const TT={'sdb,nuit':'Salle de bain et nuit','equipes,depart':'Les équipes et le départ'};const brk=[];if(qs.length)qSlides((TT[ks.join()]||sts[0].title)+' · '+r.hotel,'',()=>{const rows=[];brk.length=0;ks.forEach((k,ki)=>{if(ki)brk.push(rows.length);const g=qs.filter(q=>q.st===k);if(!g.length)return;if(ks.length>1)rows.push(span(STAGE(k).title.toUpperCase()));g.forEach((q,i)=>rows.push(qRow(q,i)))});return rows},ks.length>1?'QUESTIONS':sts[0].me.toUpperCase(),2,10,brk);
-   const st=sts[0];if(st.k==='pdj'){const bf=list.filter(q=>q.t==='B');if(bf.length){let g='';const mk=()=>{const rows=[];let k=0;bf.forEach(q=>{if(q.sub!==g){g=q.sub;rows.push(span(g.replace('Buffet : ','').toUpperCase()))}rows.push(qRow(q,k++))});return rows};const ab=sc.refMiss.length;qSlides('Le buffet · '+r.hotel,`${bf.length-ab} / ${bf.length} références présentes${sc.mBuf?' · malus −'+sc.mBuf+' pts':''}`,mk,'RÉFÉRENCES',2,10)}}})}
+   const TT={'sdb,nuit':'Salle de bain et nuit','equipes,depart':'Les équipes et le départ'};const brk=[];if(qs.length)qSlides((TT[ks.join()]||sts[0].title)+' · '+r.hotel,'',()=>{const rows=[];brk.length=0;ks.forEach((k,ki)=>{if(ki)brk.push(rows.length);const g=qs.filter(q=>q.st===k);if(!g.length)return;if(ks.length>1)rows.push(span(STAGE(k).title.toUpperCase()));g.forEach((q,i)=>rows.push(qRow(q,i)))});return rows},ks.length>1?'QUESTIONS':sts[0].me.toUpperCase(),1,8,brk);
+   const st=sts[0];if(st.k==='pdj'){const bf=list.filter(q=>q.t==='B');if(bf.length){let g='';const mk=()=>{const rows=[];let k=0;bf.forEach(q=>{if(q.sub!==g){g=q.sub;rows.push(span(g.replace('Buffet : ','').toUpperCase()))}rows.push(qRow(q,k++))});return rows};const ab=sc.refMiss.length;qSlides('Le buffet · '+r.hotel,`${bf.length-ab} / ${bf.length} références présentes${sc.mBuf?' · malus −'+sc.mBuf+' pts':''}`,mk,'RÉFÉRENCES',1,8)}}})}
  else SECTIONS.forEach(sec=>{const qs=list.filter(q=>q.sec===sec&&PTS[q.t]);if(!qs.length)return;const nm=SECLAB[sec].replace(/^(Le |La |L')/,'');
   const bf=qs.filter(q=>q.t==='B');const mk=()=>{const rows=qs.filter(q=>q.t!=='B').map((q,i)=>qRow(q,i));
   if(bf.length){const ab=bf.filter(q=>A[q.id]==='non').map(q=>q.lab||clean(q.q));
