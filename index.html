@@ -998,19 +998,19 @@ const cxByName=n=>{const k=String(n||'').trim().toLowerCase();return k?CARDEX.fi
 function cxHint(id,n){const e=document.getElementById(id);if(!e)return;const c=cxByName(n);const t=String(n||'').trim();e.innerHTML=!t||t==='Client mystère'?'':c?`<span style="color:var(--navy)">✓ Fiche du cardex : ${esc(cxFull(c))}${c.tel?' · '+esc(c.tel):''}</span>`:`<span>Nouveau contact : sa fiche sera créée dans le cardex.</span>`}
 function cxFill(n,eid,tid){const c=cxByName(n);if(!c)return;const e=document.getElementById(eid),t=document.getElementById(tid);if(e&&!e.value&&c.email){e.value=c.email;e.dispatchEvent(new Event('input'))}if(t&&!t.value&&c.tel){t.value=c.tel;t.dispatchEvent(new Event('input'))}}
 async function cxEnsure(name,email,tel,hotel,format){const n=String(name||'').trim();if(!n||n==='Client mystère'||noCx())return '';const c=cxByName(n);
- if(c){let ch=false;if(email&&!c.email){c.email=email;ch=true}if(tel&&!c.tel){c.tel=tel;ch=true}if(hotel&&!(c.hotels||[]).includes(hotel)){c.hotels=[...(c.hotels||[]),hotel];ch=true}if(ch)cxPersist(c).catch(()=>{});return c.id}
+ if(c){let ch=false;if(email&&c.email!==email){c.email=email;ch=true}if(tel&&c.tel!==tel){c.tel=tel;ch=true}if(hotel&&!(c.hotels||[]).includes(hotel)){c.hotels=[...(c.hotels||[]),hotel];ch=true}if(ch){cxPersist(c).catch(()=>{});cxPropagate(c)}return c.id}
  const p=n.split(/\s+/);const row={id:'c'+Date.now().toString(36),prenom:p[0],nom:p.slice(1).join(' '),contact:'',tel:tel||'',email:email||'',famille:false,business:false,couple:false,hotels:hotel?[hotel]:[],notes:'',passage:''};if(format&&format in row)row[format]=true;
  CARDEX.push(row);try{await cxPersist(row);toast('Fiche créée dans le cardex : '+n)}catch(e){toast("La fiche cardex n'a pas pu être enregistrée : "+e.message)}return row.id}
 /* ===== Audit planifié : modifier toutes ses informations, le supprimer, ou saisir ses résultats ===== */
 let AE=null;
 function auditEdit(id){const a=AUDITS.find(x=>x.id===id);if(!a)return;if(!isAdm()){if(a.who==='client')showLink(id);else startInternal(id);return}if(CX.state==='idle'&&authOn())loadCardex().catch(()=>{});
- AE={...a,tel:(cxByName(a.client)||{}).tel||''};const names=[...new Set(CARDEX.map(cxFull).filter(n=>n!=='Sans nom'))].sort((x,y)=>x.localeCompare(y,'fr'));const g=k=>`AE.${k}=this.value`;
+ {const c0=cxOfAudit(a)||{};AE={...a,email:c0.email||a.email||'',tel:c0.tel||''}};const names=[...new Set(CARDEX.map(cxFull).filter(n=>n!=='Sans nom'))].sort((x,y)=>x.localeCompare(y,'fr'));const g=k=>`AE.${k}=this.value`;
  openModal(`<div class="eyebrow">Audit planifié</div><h2 style="margin-top:4px">${esc(a.hotel)} · ${a.from?fd(a.from):'dates à fixer'}</h2>
  <div class="grid g2" style="margin-top:14px">${selField('Hôtel',HOTELS,'ae-h',g('hotel'),a.hotel)}<div class="field"><label class="lbl" for="ae-f">Format</label><select id="ae-f" onchange="${g('format')}">${Object.keys(FORMATS).map(k=>`<option value="${k}" ${a.format===k?'selected':''}>${esc(FORMATS[k].l)}</option>`).join('')}</select></div>
  <div class="field"><label class="lbl" for="ae-d1">Arrivée</label><input type="date" id="ae-d1" value="${esc(a.from||'')}" onchange="${g('from')}"></div><div class="field"><label class="lbl" for="ae-d2">Départ</label><input type="date" id="ae-d2" value="${esc(a.to||'')}" onchange="${g('to')}"></div>
 
  <div class="field"><label class="lbl" for="ae-c">Client mystère</label><input type="text" id="ae-c" list="ae-cl" value="${esc(a.client==='Client mystère'?'':a.client||'')}" placeholder="Prénom et nom" oninput="AE.client=this.value;cxHint('ae-hint',this.value);cxFill(this.value,'ae-e','ae-t')"><datalist id="ae-cl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><small id="ae-hint" class="small"></small></div>
- <div class="field"><label class="lbl" for="ae-e">E-mail</label><input type="text" id="ae-e" value="${esc(a.email||'')}" oninput="${g('email')}"></div>
+ <div class="field"><label class="lbl" for="ae-e">E-mail</label><input type="text" id="ae-e" value="${esc(AE.email||'')}" oninput="${g('email')}"></div>
  <div class="field"><label class="lbl" for="ae-t">Téléphone</label><input type="tel" id="ae-t" value="${esc(AE.tel)}" oninput="${g('tel')}"></div><div class="field"><label class="lbl" for="ae-ch">Canal de réservation</label><select id="ae-ch" onchange="${g('channel')}">${CH_CHOICES.map(k=>`<option value="${k}" ${a.channel===k?'selected':''}>${esc(CHANNELS[k].l)}</option>`).join('')}</select></div></div>
  <div class="field" style="margin-top:10px"><label class="lbl" for="ae-n">Consignes pour le client</label><textarea id="ae-n" oninput="${g('notes')}">${esc(a.notes||'')}</textarea></div>
  ${a.who==='client'?`<div style="margin-top:12px">${mailChk(a)}</div>`:''}
@@ -1085,7 +1085,7 @@ function mailModal(title,to,subject,body,link,linkLabel){const mailto='mailto:'+
  openModal(`<div class="eyebrow">${esc(title)}</div><h2 style="margin-top:4px">${esc(to||'Destinataire à compléter')}</h2>
  <div class="mail"><div class="mail-head"><span class="p">A</span><span>Alfred Hotels · Audit Client Mystère</span></div><div class="mail-body"><div class="eyebrow">Objet</div><h3>${esc(subject)}</h3><div class="eyebrow" style="margin-top:14px">Message</div><pre>${esc(body)}</pre>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener" style="margin-top:8px">${esc(linkLabel||'Ouvrir')}</a>`:''}</div></div>
  <div class="mfoot"><button class="btn sec" onclick="copyTxt(${JSON.stringify(subject+'\n\n'+body).replace(/"/g,'&quot;')})">Copier l'e-mail</button><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec" href="${mailto}">Ouvrir dans ma messagerie</a><button class="btn" onclick="closeAll()">Fermer</button></div></div>`)}
-function showEmail(id){const a=AUDITS.find(x=>x.id===id);if(!a)return;const e=emailFor(a);mailModal("E-mail de bienvenue",a.email,e.subject,e.body,e.link,'Ouvrir mon espace client mystère')}
+function showEmail(id){const a=AUDITS.find(x=>x.id===id);if(!a)return;const e=emailFor(a);mailModal("E-mail de bienvenue",a.email||(cxOfAudit(a)||{}).email||'',e.subject,e.body,e.link,'Ouvrir mon espace client mystère')}
 function copyTxt(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copié')).catch(()=>toast('Sélectionnez le texte pour le copier'))}
 function showLink(id){
  const a=AUDITS.find(x=>x.id===id);if(!a)return;const link=auditLink(a);
@@ -1434,6 +1434,15 @@ function mailDraw(id,html){const a=AUDITS.find(x=>x.id===id);document.querySelec
 function mailAsk(id){const a=AUDITS.find(x=>x.id===id);if(!a)return;if(a.mailSent){mailSet(id,false);return}
  mailDraw(id,`<span class="mailconf"><b>Confirmer l'envoi de l'e-mail de bienvenue ?</b><span style="display:flex;gap:8px"><button type="button" class="btn sm" onclick="mailSet('${id}',true)">Oui, envoyé</button><button type="button" class="btn sec sm" onclick="mailDraw('${id}')">Annuler</button></span></span>`)}
 function mailSet(id,on){const a=AUDITS.find(x=>x.id===id);if(!a)return;a.mailSent=on?TODAY:'';if(typeof AE!=='undefined'&&AE&&AE.id===id)AE.mailSent=a.mailSent;persist();render();mailDraw(id);toast(on?'E-mail de bienvenue marqué comme envoyé':'E-mail de bienvenue marqué comme non envoyé');if(canPut())put('audits',a.id,{mailSent:a.mailSent},true).catch(e=>toast("L'information n'a pas été enregistrée en ligne : "+e.message))}
+/* Fiche cardex = référence unique : nom, e-mail répercutés sur les audits, séjours non confirmés et saisies manuelles liés */
+const cxOfAudit=a=>a&&(CARDEX.find(c=>c.id&&c.id===a.cxId)||cxByName(a.client));
+function cxPropagate(c,old){if(!c)return 0;const nm=cxFull(c),on=String(old&&old.name||'').trim().toLowerCase(),oe=String(old&&old.email||'').trim().toLowerCase();let n=0;const can=canPut()&&isAdm();
+ const mine=(id,name,mail)=>(id&&id===c.id)||(on&&String(name||'').trim().toLowerCase()===on)||(!id&&String(name||'').trim().toLowerCase()===nm.toLowerCase())||(oe&&String(mail||'').trim().toLowerCase()===oe&&!id);
+ AUDITS.forEach(a=>{if(a.who!=='client'||!mine(a.cxId,a.client,a.email))return;const d={};if(nm!=='Sans nom'&&a.client!==nm)d.client=nm;if(c.email&&a.email!==c.email)d.email=c.email;if(a.cxId!==c.id)d.cxId=c.id;if(!Object.keys(d).length)return;Object.assign(a,d);n++;if(can)put('audits',a.id,d,true).catch(()=>{})});
+ PROSPECTS.forEach(p=>{if(p.deleted||!mine(p.cxId,p.client))return;if(nm!=='Sans nom'&&p.client!==nm){p.client=nm;n++;if(can)put('prospects',p.id,{client:nm},true).catch(()=>{})}});
+ Object.values(MANUAL).forEach(d=>{if(d.deleted||!mine(d.cxId,d.auditor))return;if(nm!=='Sans nom'&&d.auditor!==nm){const x={...d,auditor:nm,cxId:c.id};ingestManual(x);n++;if(can)put('manual',x.id,x).catch(()=>{})}});
+ if(n)persist();return n}
+let CX_SYNCED=false;function cxSyncAll(){if(CX_SYNCED||!CARDEX.length)return;CX_SYNCED=true;let n=0;CARDEX.forEach(c=>n+=cxPropagate(c));if(n)render()}
 const cxPlanned=c=>cxMissions(c).filter(a=>!a.light&&!cxDone(a)&&!a.cancelled);
 /* RIB du client : fichier privé côté serveur, visible et modifiable par les administrateurs uniquement */
 const RIBMEM={};
@@ -1446,8 +1455,8 @@ async function cxRibOpen(id){const w=window.open('','_blank');try{const j=API.on
 function cxRibDel(id){askConfirm('Supprimer le RIB de ce client ?','Supprimer',async()=>{try{if(API.on)await API.post({action:'cxRib',op:'del',auth:authBody(),id});else delete RIBMEM[id];ribSet(id,null);toast('RIB supprimé')}catch(e){toast('La suppression a échoué : '+e.message)}})}
 function plannedBlock(c){const L=cxPlanned(c);return L.length?`<div class="lbl" style="margin-top:16px">Séjours planifiés</div>${L.map(a=>`<div class="plrow"><button class="lnk" onclick="closeAll();auditEdit('${a.id}')"><b>${esc(a.hotel)}</b> · ${a.from?fd(a.from):'date à fixer'}</button>${mailChk(a)}</div>`).join('')}`:''}
 async function loadCardex(){
- if(API.on){CX.state='loading';try{const j=await API.post({action:'cardexList',auth:authBody()});CARDEX=(j.rows||[]).map(cxNorm);CX.state='ok'}catch(e){CX.state='err';CX.msg=/Action inconnue/.test(e.message)?"Le script Google n'est pas à jour : collez la dernière version d'apps-script.gs puis faites Déployer › Gérer les déploiements › Nouvelle version.":e.message}render();return}
- CARDEX=cxLocal().map(cxNorm);CX.state='ok';render()}
+ if(API.on){CX.state='loading';try{const j=await API.post({action:'cardexList',auth:authBody()});CARDEX=(j.rows||[]).map(cxNorm);CX.state='ok';try{cxSyncAll()}catch(e){}}catch(e){CX.state='err';CX.msg=/Action inconnue/.test(e.message)?"Le script Google n'est pas à jour : collez la dernière version d'apps-script.gs puis faites Déployer › Gérer les déploiements › Nouvelle version.":e.message}render();return}
+ CARDEX=cxLocal().map(cxNorm);CX.state='ok';try{cxSyncAll()}catch(e){}render()}
 async function cxPersist(row,del){
  if(API.on){await API.post(del?{action:'cardexDel',auth:authBody(),id:row.id}:{action:'cardexSet',auth:authBody(),row});return}
  try{localStorage.setItem('cx-local',JSON.stringify(CARDEX))}catch(e){}}
@@ -1530,7 +1539,7 @@ async function cxSave(force){if(force!==true){['prenom','nom','contact','tel','e
  const row={...CXE};delete row.deja;delete row.past;delete row._mids;
  if(CXE.deja==='oui'){const keep=new Set();full.forEach(m=>{const o=m.mid&&MANUAL[m.mid];const sc=m.score===''||m.score==null?null:+String(m.score).replace(',','.');
    const d={...(o||{id:'h'+newId(),channel:'site',blocks:{},p0:'',notes:'',files:[],official:true}),hotel:m.hotel,from:o&&(o.from||'').slice(0,7)===m.month?o.from:m.month+'-15',format:CX_FMT[m.fmt]||(o&&o.format)||'business',fmtUnknown:!m.fmt,auditor:cxFull(row),cxId:row.id,score:sc,by:USER.name,at:new Date().toISOString()};keep.add(d.id);saveManualD(d)});
-  (CXE._mids||[]).filter(id=>!keep.has(id)&&MANUAL[id]).forEach(id=>saveManualD({...MANUAL[id],deleted:true,by:USER.name||'site'}));persist()}const i=CARDEX.findIndex(x=>x.id===row.id);if(i<0)CARDEX.push(row);else CARDEX[i]=row;closeAll();render();try{await cxPersist(row);toast('Contact enregistré')}catch(e){toast("L'enregistrement a échoué : "+e.message)}}
+  (CXE._mids||[]).filter(id=>!keep.has(id)&&MANUAL[id]).forEach(id=>saveManualD({...MANUAL[id],deleted:true,by:USER.name||'site'}));persist()}const i=CARDEX.findIndex(x=>x.id===row.id);const old=i<0?null:{name:cxFull(CARDEX[i]),email:CARDEX[i].email};if(i<0)CARDEX.push(row);else CARDEX[i]=row;const np=cxPropagate(row,old);closeAll();render();try{await cxPersist(row);toast(np?'Contact enregistré et mis à jour partout ('+np+' élément'+(np>1?'s':'')+')':'Contact enregistré')}catch(e){toast("L'enregistrement a échoué : "+e.message)}}
 function saveManualD(d){ingestManual(d);if(canPut())put('manual',d.id,d).catch(()=>toast("Audit enregistré sur cet appareil : la connexion à la base a échoué"))}
 async function cxDelete(){askConfirm('Supprimer ce contact du cardex ?','Supprimer',cxDeleteGo)}
 async function cxDeleteGo(){const c=CXE;CARDEX=CARDEX.filter(x=>x.id!==c.id);closeAll();render();try{await cxPersist(c,true);toast('Contact supprimé')}catch(e){toast('La suppression a échoué')}}
@@ -3064,7 +3073,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 let SOFT=false;
 function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')||document.querySelector('.modal.open')){SOFT=true;return}SOFT=false;render()}
 document.addEventListener('focusout',()=>{if(SOFT)setTimeout(()=>{if(SOFT)softRender()},300)});
-let render=()=>{purgeCancelled();if(PROF()!=='admin'&&ADMIN_PAGES.includes(S.page))S.page='dashboard';if(S.page==='echanges')S.page='dashboard';if(PROF()==='hotel'&&USER.hotel&&S.estab!==USER.hotel){S.estab=USER.hotel;const t=document.querySelector('#estab .t');if(t)t.textContent=S.estab}renderNav();renderBell();const V={dashboard,checklists,checklist,qedit,audit,planning,reports,report,'action-plans':plans,plan,performances,settings,help};document.getElementById('app').innerHTML=(V[S.page]||dashboard)();a11yPass(document.getElementById('app'));const br=document.getElementById('brush');if(br){br.hidden=!isAdm();br.classList.toggle('on',EDIT.on)}if(!isAdm())EDIT.on=false;lookAfter()};
+let render=()=>{purgeCancelled();if(authOn()&&SESSION&&!noCx()&&CX.state==='idle'&&AUDITS.length){CX.state='loading';setTimeout(loadCardex,0)}if(PROF()!=='admin'&&ADMIN_PAGES.includes(S.page))S.page='dashboard';if(S.page==='echanges')S.page='dashboard';if(PROF()==='hotel'&&USER.hotel&&S.estab!==USER.hotel){S.estab=USER.hotel;const t=document.querySelector('#estab .t');if(t)t.textContent=S.estab}renderNav();renderBell();const V={dashboard,checklists,checklist,qedit,audit,planning,reports,report,'action-plans':plans,plan,performances,settings,help};document.getElementById('app').innerHTML=(V[S.page]||dashboard)();a11yPass(document.getElementById('app'));const br=document.getElementById('brush');if(br){br.hidden=!isAdm();br.classList.toggle('on',EDIT.on)}if(!isAdm())EDIT.on=false;lookAfter()};
 function parseHash(){const mm=(location.hash||'').replace('#','').match(/^cm-(business|famille|couple)-([a-z]+)-(booking|telephone|site|email)-([a-z0-9-]+)$/);return mm?{format:mm[1],hotel:hotelFromSlug(mm[2]),channel:mm[3],id:mm[4]}:null}
 function clientMode(){
  const p=parseHash();if(!p)return false;
