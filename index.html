@@ -76,7 +76,7 @@ button,a,label,[onclick]{touch-action:manipulation}button:active{transform:scale
 .alist{margin:6px 0 0;padding-left:18px}.alist li{margin-bottom:6px}
 .cmbar{z-index:40}
 .stdph{margin:10px 0}.stdrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.stdi{display:flex;flex-direction:column;gap:4px;align-items:center;background:none;border:0;padding:0;cursor:zoom-in;max-width:120px;font:12px var(--fb);color:var(--grey);text-align:center}.stdi img{width:110px;height:110px;object-fit:cover;border-radius:12px;background:var(--sage-bg)}
-.anss.a3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.anss.a3 button{min-height:44px;padding:0 8px;justify-content:center}
+.anss.a3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:420px){.anss.a3,.anss.a4{gap:6px}.anss.a3 button,.anss.a4 button{font-size:14px;padding:4px 6px;gap:5px;line-height:1.15;text-align:center;border-radius:16px}.anss.a3 .dot{display:none}}.anss.a3 button{min-height:44px;padding:0 8px;justify-content:center}
 .brand img.logo{width:26px;height:auto;max-height:36px;object-fit:contain;background:none;border-radius:0}
 .nobal{margin:6px 0 10px}.pz{min-width:44px}
 .notice.ok{background:var(--sage-bg)}
@@ -394,7 +394,7 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--bg)}
 .lg{display:inline}
 @media (max-width:767px){
  .lg{display:none}
- .stickybar{padding:10px 0}.stickybar>span{width:100%;font-size:13px}.stickybar>div{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.hbar.h3{grid-template-columns:96px 1fr 48px}.hbar.h3 .feel{display:none}.flow{font-size:13px}.fsep{width:10px}.nps button{width:38px;height:44px}.stars.big button{font-size:38px}.stickybar .btn{padding:8px 10px;font-size:13px}
+ .stickybar{padding:10px 0}.stickybar>span{width:100%;font-size:13px}.stickybar>div{width:100%;display:grid;grid-template-columns:44px;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}.stickybar .pz{padding:0}.sbs{display:none}@media(max-width:420px){.sbl{display:none}.sbs{display:inline}}.hbar.h3{grid-template-columns:96px 1fr 48px}.hbar.h3 .feel{display:none}.flow{font-size:13px}.fsep{width:10px}.nps button{width:38px;height:44px}.stars.big button{font-size:38px}.stickybar .btn{padding:8px 10px;font-size:13px}
  .progrow{gap:8px;font-size:12px;padding:8px 0}.progrow .pill{display:none}.sticky-prog{margin-top:4px}
  .head .btn{width:100%}
  .q .txt{font-size:15px}.anss button{padding:8px 14px;font-size:15px}
@@ -427,8 +427,8 @@ table.pgrid th{text-align:center;font-size:13px}table.pgrid td{padding:4px 2px;t
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--grey);align-items:center}.legend .pc{width:34px;height:28px;cursor:default;margin-right:4px;vertical-align:middle;font-size:12px}
 details.how,details.det{margin-top:12px;border:.67px solid var(--line);border-radius:16px;padding:10px 16px;background:var(--inner)}details.how summary,details.det summary{cursor:pointer;font-weight:500;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}details.det[open] summary{margin-bottom:10px}details.how p{color:var(--grey);font-size:15px}
 .sbinfo{font-size:13px;color:var(--grey)}.sbbtns{display:flex;gap:8px;flex-wrap:wrap}
-.client-hdr nav.main,.client-hdr .estab,.client-hdr .seal,.client-hdr .avbtn,.client-hdr .hamb{display:none}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 18px;border-radius:9999px;z-index:80;display:none;font-weight:500;max-width:90vw}.toast.show{display:block}
+.client-hdr .bell,.client-hdr nav.main,.client-hdr .estab,.client-hdr .seal,.client-hdr .avbtn,.client-hdr .hamb{display:none}
+.toast{width:max-content;text-align:center;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 18px;border-radius:9999px;z-index:80;display:none;font-weight:500;max-width:90vw}.toast.show{display:block}
 .help td{background:transparent;border:0;border-bottom:.67px solid var(--line);border-radius:0;padding:8px 10px;vertical-align:top}.help td:first-child{border-left:0}.help td:last-child{border-right:0}.help th{cursor:default;color:var(--grey);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 @media (max-width:1199px){nav.main{display:none}.hamb{display:block}.seal,.avbtn{display:none}.estab{padding:0 10px}.estab span.t{max-width:120px;overflow:hidden;text-overflow:ellipsis}.brand .t{max-width:130px;overflow:hidden;text-overflow:ellipsis}header.top{gap:6px}}
 @media (max-width:767px){.g2,.g3,.g4{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.kpis>div+div{border-left:0;border-top:.67px solid var(--line)}.drawer{width:100vw}.hbar{grid-template-columns:110px 1fr 44px}.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}header.top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}h1{font-size:24px}.brand span.t{font-size:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis}.cal .d{aspect-ratio:auto;min-height:44px;padding:4px}.fmt .ph{width:72px;height:72px;font-size:28px}.q{padding:14px}}
@@ -765,7 +765,7 @@ function computeScore(format,channel,answers,comments,hotel,rec){answers=answers
 }
 const USERS=[{name:'Ninon Paulet',email:'operation@alfredhotels.com',role:'Administrateur',poste:'Chargée des opérations',last:'2026-10-26T10:42:00Z',me:true},{name:'Constance Cappe',email:'c.cappe@alfredhotels.com',role:'Administrateur',poste:'Chargée des opérations',last:'2026-10-24T17:05:00Z'},{name:'Jordan Vydeenaden',email:'compiegne@alfredhotels.com',role:'Utilisateur',poste:"Directeur d'hôtel",hotel:'Compiègne',last:null},{name:'Baptiste Lévêque',email:'beaune@alfredhotels.com',role:'Utilisateur',poste:"Directeur d'hôtel",hotel:'Beaune',last:null}];
 const AUDITS=[];const REPORTS=[];const PLANS=[];const META={},REVIEWS={};
-const TODAY=new Date().toISOString().slice(0,10);
+const TODAY=(d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))(new Date());
 const STATUS={recu:['Reçu · à relire','orange'],relecture:["En relecture avec l'auditeur",'blue'],valide:["Validé avec l'auditeur",'green'],diffuse:["Diffusé à l'hôtel",'green']};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
@@ -1270,7 +1270,7 @@ function stageView(client){
  <div class="progrow sticky-prog" id="stprog">${stProgHtml(st.k)}</div>
  ${intro}
  ${st.k==='pdj'&&buffet.length?`${subs.slice(0,1).map(subBlock).join('')}${buffetBlock()}${subs.slice(1).map(subBlock).join('')}`:subs.map(subBlock).join('')}
- <div class="stickybar"><span class="sbinfo" id="sbinfo">${left?`Il reste ${left} question${left>1?'s':''}`:'Tout est répondu ✓'}</span><div class="sbbtns"><button class="btn sec pz" onclick="pauseQ()" aria-label="Mettre en pause"><i class=ic-pause></i></button>${next?`<button class="btn sec" onclick="saveQ(true);openStage('${next.k}')">${next.ico} Suivant<span class="lg"> : ${esc(next.me)}</span> ›</button>`:''}<button class="btn" onclick="finishStage('${st.k}')">${left?'Revenir au parcours':'Terminer ✓'}</button></div></div></section>`
+ <div class="stickybar"><span class="sbinfo" id="sbinfo">${left?`Il reste ${left} question${left>1?'s':''}`:'Tout est répondu ✓'}</span><div class="sbbtns"><button class="btn sec pz" onclick="pauseQ()" aria-label="Mettre en pause"><i class=ic-pause></i></button>${next?`<button class="btn sec" onclick="saveQ(true);openStage('${next.k}')">${next.ico} Suivant<span class="lg"> : ${esc(next.me)}</span> ›</button>`:''}<button class="btn" onclick="finishStage('${st.k}')">${left?'<span class="sbl">Revenir au parcours</span><span class="sbs">Mon parcours</span>':'Terminer ✓'}</button></div></div></section>`
 }
 function zoomRef(src,t){openModal(`<div class="zoom"><img src="${src}" alt=""><p class="sub" style="text-align:center;margin-top:10px">${t}</p></div>`)}
 function validateBuffet(){const b=qList().filter(s=>s.t==='B'&&s.st===Q.stage);b.forEach(s=>{if(Q.answers[s.id]!=='non')Q.answers[s.id]='oui'});saveQ(true);render();const n=b.filter(s=>Q.answers[s.id]==='non').length;toast('Buffet validé · '+n+' absent'+(n>1?'s':''))}
@@ -1427,7 +1427,7 @@ const cxLocal=()=>{try{return JSON.parse(localStorage.getItem('cx-local')||'[]')
 const cxNorm=c=>({...c,hotels:cxH(c.hotels)});
 const cxFull=c=>[c.prenom,c.nom].filter(Boolean).join(' ').trim()||'Sans nom';
 /* E-mail de bienvenue : case cochée sur l'audit planifié (date d'envoi gardée) */
-const mailChk=a=>a&&a.who==='client'?`<span class="mailw" data-mw="${a.id}">${mailBtn(a)}</span>`:'';
+const mailChk=a=>a&&a.who==='client'&&isAdm()?`<span class="mailw" data-mw="${a.id}">${mailBtn(a)}</span>`:'';
 const mailBtn=a=>`<button type="button" class="mailchk ${a.mailSent?'on':'off'}" aria-pressed="${!!a.mailSent}" onclick="mailAsk('${a.id}')"><span class="mbox" aria-hidden="true">${a.mailSent?'✓':''}</span><span>E-mail de bienvenue envoyé ?${a.mailSent?' Oui, le '+fd(a.mailSent):''}</span></button>`;
 function mailDraw(id,html){const a=AUDITS.find(x=>x.id===id);document.querySelectorAll(`[data-mw="${id}"]`).forEach(e=>e.innerHTML=html||mailBtn(a))}
 /* cocher demande une validation ; décocher est immédiat */
@@ -2615,7 +2615,7 @@ async function doLogin(){const g=id=>(document.getElementById(id)||{}).value||''
   const hash=await hashPw(email,pw);const j=await API.post(LG.mode==='reset'?{action:'resetDo',email,code:g('lg-c').trim(),hash,pw}:{action:LG.mode==='signup'?'signup':'login',email,hash,pw,name,poste});
   SESSION={email,hash,...j.user,at:new Date().toISOString()};try{localStorage.setItem(SESS_K,JSON.stringify(SESSION))}catch(e){}LG.busy=false;document.body.classList.remove('locked');setUser(SESSION);startPlatform()}
  catch(e){LG.busy=false;LG.err=/Action inconnue/.test(e.message)?"Le script Google n'est pas à jour : collez la nouvelle version (voir la passation), puis redéployez.":(e.message==='Failed to fetch'?'Connexion impossible. Vérifiez votre réseau.':e.message);render()}}
-function logout(){try{localStorage.removeItem(SESS_K)}catch(e){}location.reload()}
+function logout(){try{localStorage.removeItem(SESS_K);localStorage.removeItem(LS)}catch(e){}location.reload()}
 let ACCOUNTS=null;
 async function loadAccounts(){if(!authOn()){ACCOUNTS=USERS;return}try{const j=await API.post({action:'users',auth:authBody()});ACCOUNTS=j.users||[]}catch(e){ACCOUNTS=ACCOUNTS||[]}if(!document.querySelector('.modal.open'))softRender()}
 const genPw=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const v=crypto.getRandomValues(new Uint32Array(10));return [...v].map(x=>a[x%a.length]).join('')};
@@ -3062,8 +3062,8 @@ function help(){const tb=[['site','Le site','gear'],['mission','Mission client m
 const DBS={db:null,user:null,assets:null,canWrite:null};
 const useCap=async n=>{try{return (window.claude&&window.claude.use)?await window.claude.use(n):null}catch(e){return null}};
 const LS='alfred-audit-data-v2';
-function persist(){try{localStorage.setItem(LS,JSON.stringify({AUDITS,REPORTS,PLANS}))}catch(e){}}
-function restoreLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(!d)return;(d.AUDITS||[]).forEach(a=>{if(!AUDITS.some(x=>x.id===a.id))AUDITS.push(a)});(d.REPORTS||[]).forEach(r=>{if(r.light){if(r.manual&&!MANUAL[r.manual.id])ingestManual(r.manual);return}if(!REPORTS.some(x=>x.id===r.id)){r.sc=computeScore(r.format,r.channel,r.answers,r.comments,r.hotel,r);if(!STATUS[r.status])r.status='recu';REPORTS.push(r)}});(d.PLANS||[]).forEach(p=>{if(!PLANS.some(x=>x.id===p.id))PLANS.push(p)})}catch(e){}}
+function persist(){try{localStorage.setItem(LS,JSON.stringify({owner:API.on&&typeof SESSION!=='undefined'&&SESSION?SESSION.email:'',AUDITS,REPORTS,PLANS}))}catch(e){}}
+function restoreLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(!d)return;/* copie locale d'un autre compte : jamais affichée */if(API.on&&(!SESSION||d.owner!==SESSION.email)){localStorage.removeItem(LS);return}(d.AUDITS||[]).forEach(a=>{if(!AUDITS.some(x=>x.id===a.id))AUDITS.push(a)});(d.REPORTS||[]).forEach(r=>{if(r.light){if(r.manual&&!MANUAL[r.manual.id])ingestManual(r.manual);return}if(!REPORTS.some(x=>x.id===r.id)){r.sc=computeScore(r.format,r.channel,r.answers,r.comments,r.hotel,r);if(!STATUS[r.status])r.status='recu';REPORTS.push(r)}});(d.PLANS||[]).forEach(p=>{if(!PLANS.some(x=>x.id===p.id))PLANS.push(p)})}catch(e){}}
 function saveMeta(r){persist();if(r.demo)return;if(canPut())put('reportmeta',r.id,{status:r.status,review:r.review||null,diffusedAt:r.diffusedAt||null,diffusedTo:r.diffusedTo||'',seen:r.seen||{},edits:r.edits||null}).catch(()=>{})}
 function savePlan(p){persist();if(p.demo)return;if(canPut())put('plans',p.id,p).catch(()=>{})}
 /* Accessibilité : tout élément cliquable non natif devient atteignable et activable au clavier */
@@ -3080,7 +3080,7 @@ function parseHash(){const mm=(location.hash||'').replace('#','').match(/^cm-(bu
 function clientMode(){
  const p=parseHash();if(!p)return false;
  const net=()=>{const b=document.getElementById('offline');if(b)b.hidden=navigator.onLine;if(navigator.onLine&&Q.done&&!Q.sent&&Q.code&&API.on)retrySend()};addEventListener('online',net);addEventListener('offline',net);net();
- document.getElementById('hdr').classList.add('client-hdr');document.querySelector('.brand').onclick=null;
+ document.getElementById('hdr').classList.add('client-hdr');{const t=document.querySelector('.brand .t');if(t)t.textContent='Alfred Hotels'}document.querySelector('.brand').onclick=null;
  const a={id:p.id,format:p.format,hotel:p.hotel,channel:p.channel,client:'',from:'',to:'',notes:'',official:true};AUDITS.push(a);loadQ(a,true);
  render=()=>{document.getElementById('app').innerHTML=questionnaire(true)};render();
  const apply=(aud,resp,draft,rev)=>{if(aud)Object.assign(a,aud);if(a.cancelled){Q.cancelled=true;return}if(resp){if(!Q.done)Q.already=resp;Q.done=true;Q.sent=true;Q.resp=resp;if(rev)Q.review=rev}else if(draft&&(!Object.keys(Q.answers).length||String(draft.updated||'')>String(Q.upd||''))){Q.upd=draft.updated;Q.answers=draft.answers||{};Q.comments=draft.comments||{};Q.defects=draft.defects||[];Q.stageDone=draft.stageDone||{};Q.photos=draft.photos||{}}};
@@ -3102,7 +3102,12 @@ function applyMeta(id,v){META[id]=v;const r=REPORTS.find(x=>x.id===id);if(r){Obj
 function applyReview(id,v){REVIEWS[id]=v;const r=REPORTS.find(x=>x.audit===id);if(r){r.review=Object.assign({},r.review,v);if(v.status==='confirmed'&&r.status==='relecture'){r.status='valide';saveMeta(r)}}}
 /* Les questionnaires validés arrivent seuls : chargement à l'ouverture puis toutes les 60 secondes. */
 const CFGI={};let API_SINCE='';
-async function loadFromApi(){try{const j=await API.post({action:'all',since:API_SINCE});const it=j.items||[];API_SINCE=j.now||API_SINCE;it.filter(x=>x.c==='questions'||x.c==='config').forEach(x=>CFGI[x.c+'/'+x.id]=x);const chg=applyConfigItems(Object.values(CFGI));
+async function loadFromApi(){loadFromApi.t=Date.now();try{const j=await API.post({action:'all',since:API_SINCE});const it=j.items||[];
+ /* premier chargement complet : la base fait foi, on retire ce que la copie locale garde à tort (supprimé, retiré de la diffusion…) */
+ if(!loadFromApi.done){const S_=c=>new Set(it.filter(x=>x.c===c).map(x=>String(x.id)));const sa=S_('audits'),sr=S_('responses'),sm=S_('manual'),sp=S_('plans');
+  for(let i=AUDITS.length-1;i>=0;i--)if(!sa.has(String(AUDITS[i].id)))AUDITS.splice(i,1);
+  for(let i=REPORTS.length-1;i>=0;i--){const r=REPORTS[i];if(!(r.light?(r.manual&&sm.has(String(r.manual.id))):sr.has(String(r.audit))))REPORTS.splice(i,1)}
+  Object.keys(MANUAL).forEach(k=>{if(!sm.has(k))delete MANUAL[k]});for(let i=PLANS.length-1;i>=0;i--)if(!sp.has(String(PLANS[i].id)))PLANS.splice(i,1)}API_SINCE=j.now||API_SINCE;it.filter(x=>x.c==='questions'||x.c==='config').forEach(x=>CFGI[x.c+'/'+x.id]=x);const chg=applyConfigItems(Object.values(CFGI));
  it.filter(x=>x.c==='audits').forEach(x=>mergeInto(AUDITS,x.d));it.filter(x=>x.c==='responses').forEach(x=>ingestResponse(x.d));it.filter(x=>x.c==='plans').forEach(x=>mergeInto(PLANS,x.d));it.filter(x=>x.c==='prospects').forEach(x=>mergeInto(PROSPECTS,x.d));
  it.filter(x=>x.c==='manual').forEach(x=>ingestManual(x.d));it.filter(x=>x.c==='drafts').forEach(x=>DRAFTS[x.id]=x.d);it.filter(x=>x.c==='reportmeta').forEach(x=>applyMeta(x.id,x.d));it.filter(x=>x.c==='reviews').forEach(x=>applyReview(x.id,x.d));
  if(chg)rescoreAll();DBS.live=true;persist();if(!loadFromApi.done)render();else if(it.length)softRender();loadFromApi.done=true;if(isAdm())aggPush()}catch(e){DBS.live=false;if(/incorrect/i.test(e.message))logout();render()}}
@@ -3110,7 +3115,7 @@ async function bootPlatform(){
  if(API.on&&SESSION)API.post({action:'login',email:SESSION.email,hash:SESSION.hash}).then(j=>{setUser(j.user);Object.assign(SESSION,{role:j.user.role,poste:j.user.poste,photo:j.user.photo,hotel:j.user.hotel});try{localStorage.setItem(SESS_K,JSON.stringify(SESSION))}catch(e){}}).catch(e=>{if(/incorrect/i.test(e.message))logout()});
  if(API.on&&SESSION&&!noCx())setTimeout(()=>{if(CX.state==='idle')loadCardex()},1500);
  if(authOn()&&SESSION){loadAccounts()}
- if(API.on){await loadFromApi();if(isAdm()&&authOn()&&ACCOUNTS===null)loadAccounts();openDeepLink();setInterval(()=>{if(!document.hidden)loadFromApi()},60000);return}
+ if(API.on){await loadFromApi();if(isAdm()&&authOn()&&ACCOUNTS===null)loadAccounts();openDeepLink();setInterval(()=>{if(!document.hidden)loadFromApi()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(loadFromApi.t||0)>15000)loadFromApi()});return}
  DBS.db=await useCap('db');DBS.assets=await useCap('assets');if(!DBS.db)return;DBS.live=true;
  try{DBS.db.collection('audits').onSnapshot(snap=>{snap.docs.forEach(d=>mergeInto(AUDITS,d.data()));render()},()=>{});
   DBS.db.collection('responses').onSnapshot(snap=>{snap.docs.forEach(d=>ingestResponse(d.data()));render()},()=>{});
